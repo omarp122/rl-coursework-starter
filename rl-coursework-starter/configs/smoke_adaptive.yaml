@@ -1,0 +1,11 @@
+# Quick check that the pipeline runs (3 epochs on 10,000 beats). Not a result.
+name: smoke-adaptive
+label: Smoke test
+entry: adaptive_classifier:train
+record_versions: [tensorflow, keras, sklearn]
+params:
+  num_epochs: 3
+  batch_size: 80
+  n_batch_per_train_step: 5
+  widths: [32, 64, 128, 256]
+  max_beats: 10000

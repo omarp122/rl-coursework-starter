@@ -53,11 +53,14 @@ _Record the versions you used with `pip freeze > requirements-lock.txt`._
 
 ## Running the experiments
 
-| Experiment | Command | Seeds |
-|---|---|---|
-| Baseline | `python src/run_experiment.py --config configs/baseline.yaml --seed 0` | 0, 1, 2, 3, 4 |
-| Contribution | `python src/run_experiment.py --config configs/variant.yaml --seed 0` | 0, 1, 2, 3, 4 |
-| Everything | `python scripts/run_all.py --seeds 0 1 2 3 4` | |
+In PyCharm, right-click a script and choose Run. Every run is saved in `results/raw/<name>-seed<k>/`
+(config, metadata with versions, hardware and run time, `progress.csv`, and weights).
+
+| Step | Script | Config | Seeds |
+|---|---|---|---|
+| Prepare data (authors' script) | `scripts/prepare_data.py` | | |
+| Check the pipeline works (1 min) | `scripts/run_smoke_test.py` | `configs/smoke_adaptive.yaml` | 0 |
+| Pilot: epochs needed by the adaptive classifier | `scripts/run_pilot.py` | `configs/pilot_adaptive.yaml` | 0 |
 
 The hyperparameters of each condition are in its configuration file in `configs/`.
 

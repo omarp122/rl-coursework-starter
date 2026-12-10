@@ -133,7 +133,9 @@ def main():
         module_name, function_name = config["entry"].split(":")
         train = getattr(importlib.import_module(module_name), function_name)
         set_seeds(args.seed)
-        train(config.get("params", {}), args.seed, log)
+        params = dict(config.get("params", {}))
+        params["run_dir"] = str(out)  # so the training code can save files (weights, logs) in the run folder
+        train(params, args.seed, log)
         meta["status"] = "completed"
     except BaseException:
         meta["status"] = "failed"

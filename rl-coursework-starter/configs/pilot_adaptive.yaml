@@ -1,0 +1,12 @@
+# Pilot: how many epochs does the authors' adaptive classifier need?
+# Trains for up to 150 epochs (paper: 500) and logs validation F1 per epoch and width, to choose the epoch cap
+# for the reproduction. All other settings follow the paper (Sec. 4.1) and the authors' code.
+name: pilot-adaptive
+label: Adaptive classifier, pilot (150 epochs)
+entry: adaptive_classifier:train
+record_versions: [tensorflow, keras, sklearn, wfdb]
+params:
+  num_epochs: 150            # paper: 500; the pilot decides the cap
+  batch_size: 80             # paper Sec. 4.1 (the function's default is 128)
+  n_batch_per_train_step: 5  # authors' prepare_RL.py ("B"): batches accumulated per optimiser step
+  widths: [32, 64, 128, 256] # beat lengths = decimation 8, 4, 2, 1 (authors' W_combinations)
