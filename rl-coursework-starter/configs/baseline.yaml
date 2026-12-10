@@ -1,0 +1,13 @@
+# One condition of the experiment. Every setting that affects a result belongs in a file like this,
+# not in command-line flags used once. Copy this file for each condition you compare.
+name: baseline                    # used in the run folder names: results/raw/baseline-seed0, ...
+label: Q-learning                 # used in figure legends and tables
+entry: demo_gridworld:train       # module:function in src/ that trains and logs; replace with your own
+record_versions: []               # extra packages whose versions to record, for example [torch, gymnasium]
+params:                           # passed unchanged to the training function
+  algorithm: q_learning
+  episodes: 500
+  alpha: 0.5
+  gamma: 1.0
+  epsilon: 0.1
+  eval_every: 10

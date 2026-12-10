@@ -1,0 +1,13 @@
+# The comparison condition. It differs from baseline.yaml in one setting only (algorithm), and keeps the same
+# training budget (episodes), the same evaluation protocol (eval_every) and the same hyperparameters.
+name: variant
+label: SARSA
+entry: demo_gridworld:train
+record_versions: []
+params:
+  algorithm: sarsa
+  episodes: 500
+  alpha: 0.5
+  gamma: 1.0
+  epsilon: 0.1
+  eval_every: 10
