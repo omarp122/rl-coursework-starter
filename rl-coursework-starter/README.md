@@ -1,43 +1,8 @@
-# [Project title: name the method and your contribution]
+# Robustness of Deep RL-Based Adaptive ECG Sampling Under Measurement Noise
 
-> **About this starter (delete this box before you submit)**
->
-> This is an optional starting structure for the BIOE70077 coursework. It runs a small demo experiment from start
-> to finish: two configurations, five seeds each, the raw results of every run saved in its own folder, and the
-> figures and summary table made from those raw results by a script. The demo compares Q-learning and SARSA on the
-> cliff-walking gridworld of Sutton and Barto (2018), Example 6.6. It shows the pipeline working and is not a
-> coursework project.
->
-> Try the demo first (under a minute on a CPU, no GPU needed):
->
-> ```
-> pip install -r requirements.txt
-> python scripts/run_all.py --seeds 0 1 2 3 4
-> python scripts/make_figures.py
-> ```
->
-> Then, for your project:
->
-> 1. Replace `src/demo_gridworld.py` with your own training code, or with a thin wrapper that calls the training code
->    of the repository you build on. Keep the signature `train(params, seed, log)`, and call `log(...)` with the values
->    you want to keep, for example `log(env_steps=..., eval_return=...)`.
-> 2. Write one configuration file per condition in `configs/`, changing only what your comparison changes.
-> 3. Delete the demo results in `results/raw/`, run `scripts/run_all.py` with your seeds, and edit the settings at the
->    top of `scripts/make_figures.py`.
-> 4. Fill in every section below. The headings follow the README requirements in Section 10 of the brief.
->
-> On Colab, mount Google Drive and work from a folder in it, so that results survive the end of a session:
->
-> ```
-> from google.colab import drive; drive.mount('/content/drive')
-> %cd /content/drive/MyDrive
-> !git clone https://github.com/<you>/<your-repository>.git
-> %cd <your-repository>
-> !pip install -r requirements.txt
-> !python scripts/run_all.py --seeds 0 1 2 3 4
-> ```
->
-> `run_all.py` skips runs that have already completed, so after an interruption you can run the same command again.
+Work in progress (BIOE70077 coursework). Stage 1: reproducing the baseline of Demirel et al. (2023).
+See `docs/STAGE0_REVIEW.md` for the requirements review, the differences between the paper and the authors' code, and the
+reproduction target.
 
 ## Coursework task
 
@@ -45,10 +10,13 @@ _The question your project answers, in one or two sentences, and your hypothesis
 
 ## Source paper and repository
 
-- Paper: _full citation_
-- Repository: _link_
-- Version you built from: _commit hash, tag or release_
-- Licence: _for example MIT_
+- Paper: B. U. Demirel, L. Chen and M. A. Al Faruque, "Data-driven Energy-efficient Adaptive Sampling Using Deep
+  Reinforcement Learning," ACM Transactions on Computing for Healthcare, vol. 4, no. 3, article 19, 2023.
+  https://doi.org/10.1145/3598301
+- Repository: https://github.com/Berken-demirel/AdaptiveSampling-DRL
+- Version built from: commit `ef5c35c97e3470705cb898125082e0ee00e9e277` (21 January 2023)
+- Licence: none stated in the repository. Its code is therefore not copied here: `python scripts/setup_third_party.py`
+  fetches it at the commit above into `third_party/` (git-ignored).
 
 ## My contribution
 
@@ -70,8 +38,12 @@ _Record the versions you used with `pip freeze > requirements-lock.txt`._
 
 ## Data and environment setup
 
-_The environments, simulators or datasets you use, with their versions and links. If data is not in this folder,
-give a working link to where it is stored._
+- MIT-BIH Arrhythmia Database v1.0.0, https://physionet.org/content/mitdb/1.0.0/ (ODC-By 1.0), unpacked to
+  `data/raw/mitdb/mitdb-1.0.0/mit-bih-arrhythmia-database-1.0.0/`
+- MIT-BIH Noise Stress Test Database v1.0.0, https://physionet.org/content/nstdb/1.0.0/ (ODC-By 1.0), unpacked to
+  `data/raw/nstdb/mit-bih-noise-stress-test-database-1.0.0/mit-bih-noise-stress-test-database-1.0.0/`
+
+Check that both load and see the beat counts of the authors' split: `python scripts/check_data.py`.
 
 ## Running the experiments
 
