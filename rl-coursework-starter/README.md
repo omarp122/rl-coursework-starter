@@ -1,8 +1,13 @@
 # Robustness of Deep RL-Based Adaptive ECG Sampling Under Measurement Noise
 
-Work in progress (BIOE70077 coursework). Stage 1: reproducing the baseline of Demirel et al. (2023).
-See `docs/STAGE0_REVIEW.md` for the requirements review, the differences between the paper and the authors' code, and the
-reproduction target.
+Work in progress (BIOE70077 coursework). Current stage: reproducing the baseline of Demirel et al. (2023).
+
+**Quick start**
+
+```
+pip install -r requirements.txt
+python scripts/prepare_data.py
+```
 
 ## Coursework task
 
@@ -15,8 +20,8 @@ _The question your project answers, in one or two sentences, and your hypothesis
   https://doi.org/10.1145/3598301
 - Repository: https://github.com/Berken-demirel/AdaptiveSampling-DRL
 - Version built from: commit `ef5c35c97e3470705cb898125082e0ee00e9e277` (21 January 2023)
-- Licence: none stated in the repository. Its code is therefore not copied here: `python scripts/setup_third_party.py`
-  fetches it at the commit above into `third_party/` (git-ignored).
+- Licence: none stated in the repository. The module supervisor confirmed that using it for this coursework is
+  acceptable. It is included unchanged in `third_party/AdaptiveSampling-DRL/` (the commit above, without its `.git` folder).
 
 ## My contribution
 
@@ -43,7 +48,8 @@ _Record the versions you used with `pip freeze > requirements-lock.txt`._
 - MIT-BIH Noise Stress Test Database v1.0.0, https://physionet.org/content/nstdb/1.0.0/ (ODC-By 1.0), unpacked to
   `data/raw/nstdb/mit-bih-noise-stress-test-database-1.0.0/mit-bih-noise-stress-test-database-1.0.0/`
 
-Check that both load and see the beat counts of the authors' split: `python scripts/check_data.py`.
+`python scripts/prepare_data.py` runs the authors' `data_prep_MIT-BIH_beat.py` unchanged on these files and writes
+`data/processed/all_data.pickle` (about 40 s on a CPU). It also prints the beat counts and checks the NSTDB records load.
 
 ## Running the experiments
 
