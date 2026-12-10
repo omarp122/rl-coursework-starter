@@ -1,0 +1,16 @@
+record,samples,fs,channels,note
+em,650000,360,2,noise only
+ma,650000,360,2,noise only
+bw,650000,360,2,noise only
+118e24,650000,360,2,"noisy minutes: [5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26, 29, 30]; noise SD in noisy blocks 0.141 mV"
+118e18,650000,360,2,"noisy minutes: [5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26, 29, 30]; noise SD in noisy blocks 0.276 mV"
+118e12,650000,360,2,"noisy minutes: [5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26, 29, 30]; noise SD in noisy blocks 0.549 mV"
+118e06,650000,360,2,"noisy minutes: [5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26, 29, 30]; noise SD in noisy blocks 1.095 mV"
+118e00,650000,360,2,"noisy minutes: [5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26, 29, 30]; noise SD in noisy blocks 2.185 mV"
+118e_6,650000,360,2,"noisy minutes: [5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26, 29, 30]; noise SD in noisy blocks 4.361 mV"
+119e24,650000,360,2,"noisy minutes: [5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26, 29, 30]; noise SD in noisy blocks 0.123 mV"
+119e18,650000,360,2,"noisy minutes: [5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26, 29, 30]; noise SD in noisy blocks 0.240 mV"
+119e12,650000,360,2,"noisy minutes: [5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26, 29, 30]; noise SD in noisy blocks 0.476 mV"
+119e06,650000,360,2,"noisy minutes: [5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26, 29, 30]; noise SD in noisy blocks 0.948 mV"
+119e00,650000,360,2,"noisy minutes: [5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26, 29, 30]; noise SD in noisy blocks 1.892 mV"
+119e_6,650000,360,2,"noisy minutes: [5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26, 29, 30]; noise SD in noisy blocks 3.776 mV"

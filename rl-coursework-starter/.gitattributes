@@ -1,0 +1,6 @@
+# PhysioNet record files: never let Git change line endings or treat them as text
+*.dat binary
+*.atr binary
+*.at_ binary
+*.xws binary
+*.hea -text
