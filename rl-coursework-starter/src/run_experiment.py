@@ -63,14 +63,58 @@ def versions(extra):
     return found
 
 
-def hardware():
-    info = {"platform": platform.platform(), "processor": platform.processor() or platform.machine(), "cpu_count": os.cpu_count()}
+def _cpu_model():
+    """CPU model name: /proc/cpuinfo on Linux (e.g. the HPC), platform.processor() elsewhere."""
     try:
-        import torch
-        if torch.cuda.is_available():
-            info["gpu"] = torch.cuda.get_device_name(0)
-    except ImportError:
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    except OSError:
         pass
+    return platform.processor() or platform.machine()
+
+
+def _total_ram_gb():
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemTotal"):
+                return round(int(line.split()[1]) / 1024 ** 2, 1)
+    except OSError:
+        pass
+    try:  # Windows
+        import ctypes
+
+        class MEMORYSTATUSEX(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong)] + \
+                       [(n, ctypes.c_ulonglong) for n in ("total", "avail", "tp", "ap", "tv", "av", "ae")]
+        m = MEMORYSTATUSEX()
+        m.dwLength = ctypes.sizeof(m)
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+        return round(m.total / 1024 ** 3, 1)
+    except Exception:
+        return None
+
+
+def _gpus():
+    """GPU model and memory from nvidia-smi, if there is an NVIDIA GPU; otherwise an empty list."""
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
+                             capture_output=True, text=True, timeout=20, check=True).stdout
+        return [line.strip() for line in out.splitlines() if line.strip()]
+    except (OSError, subprocess.SubprocessError):
+        return []
+
+
+def hardware():
+    """Machine the run used. On the HPC, also the PBS job ID and the resources the job was given."""
+    info = {"host": platform.node(), "platform": platform.platform(), "cpu_model": _cpu_model(),
+            "cpu_count_node": os.cpu_count(), "ram_gb_node": _total_ram_gb(), "gpus": _gpus()}
+    if hasattr(os, "sched_getaffinity"):
+        info["cpu_count_usable"] = len(os.sched_getaffinity(0))
+    pbs = {k: os.environ[v] for k, v in (("job_id", "PBS_JOBID"), ("job_name", "PBS_JOBNAME"),
+                                         ("ncpus", "NCPUS"), ("queue", "PBS_QUEUE")) if v in os.environ}
+    if pbs:
+        info["pbs"] = pbs
     return info
 
 
