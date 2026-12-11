@@ -65,6 +65,14 @@ part-way saves a checkpoint after every epoch; running the same script again con
 
 The hyperparameters of each condition are in its configuration file in `configs/`.
 
+### On Imperial's CX3 cluster
+
+From the project folder (`~/rl-coursework-starter/rl-coursework-starter`), submit a job with `qsub`, for example
+`qsub hpc/pilot.pbs`, and check it with `qstat -u $USER`. Each job loads the `ecgrl` conda environment
+(`hpc/env.sh`) and runs the same script as the PyCharm right-click. The job scripts are `hpc/prepare_data.pbs`,
+`hpc/smoke_test.pbs` and `hpc/pilot.pbs`. A job that hits its time limit can be submitted again, and it
+continues from its checkpoint.
+
 ## Expected runtime and hardware
 
 _For example: each run takes about 20 minutes on a Colab T4 GPU, and the full set of 10 runs about 3.5 hours.
