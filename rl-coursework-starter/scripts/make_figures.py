@@ -216,14 +216,14 @@ def main():
     # ---- Fig 4: pilot learning curves (justifies the epoch cap)
     pilot = raw / "pilot-adaptive-seed0" / "progress.csv"
     if pilot.exists():
-        d = pd.read_csv(pilot)
+        d = pd.read_csv(pilot).pivot(index="epoch", columns="width", values="f1_mean").mean(axis=1)
         fig, ax = plt.subplots(figsize=(7, 3.4))
-        for (w, colour) in zip([256, 128, 64, 32], ["#257de0", "#f47230", "#00b894", "#f2a600"]):
-            s = d[d.width == w].sort_values("epoch")
-            ax.plot(s.epoch, s.f1_mean, color=colour, linewidth=2, label=f"{w} samples (dec {256 // w})")
-        style(ax, "Pilot: validation F1 of the adaptive classifier (seed 0)", "mean F1 (N, S, V)")
+        ax.plot(d.index, d.values, color="#c9c9c9", linewidth=1, label="each epoch")
+        ax.plot(d.index, d.rolling(10).mean().values, color="#257de0", linewidth=2, label="10-epoch average")
+        ax.plot(d.index, d.cummax().values, color="#f47230", linewidth=2, label="best so far (the model kept)")
+        style(ax, "Pilot: validation F1 of the adaptive classifier, mean of 4 rates (seed 0)", "mean F1 (N, S, V)")
         ax.set_xlabel("epoch", fontsize=9, color=MUTED)
-        ax.legend(fontsize=8, frameon=False)
+        ax.legend(fontsize=8, frameon=False, loc="lower right")
         fig.tight_layout()
         fig.savefig(figs / "fig_pilot_validation_f1.png", dpi=200)
         plt.close(fig)
