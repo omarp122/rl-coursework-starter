@@ -1,11 +1,11 @@
 # Reproduction: the authors' adaptive classifier (paper Sec. 3.2), seeds 0-4.
-# Same settings as the pilot except the epoch budget, which the pilot chose (see README, "Epoch cap").
+# Same settings as the pilot, with the paper's full 500 epochs: the pilot was still improving at epoch 150.
 name: adaptive
 label: Adaptive classifier (reproduction)
 entry: adaptive_classifier:train
 record_versions: [tensorflow, keras, sklearn, wfdb]
 params:
-  num_epochs: 150            # paper: 500; reduced-scale cap, set from the pilot before the main runs
+  num_epochs: 500            # paper Sec. 4.1 (pilot: still improving at 150; ~49 s/epoch on 16 cores)
   batch_size: 80             # paper Sec. 4.1
   n_batch_per_train_step: 5  # authors' prepare_RL.py ("B")
   widths: [32, 64, 128, 256] # decimation 8, 4, 2, 1
