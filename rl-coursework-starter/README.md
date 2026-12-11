@@ -54,7 +54,8 @@ _Record the versions you used with `pip freeze > requirements-lock.txt`._
 ## Running the experiments
 
 In PyCharm, right-click a script and choose Run. Every run is saved in `results/raw/<name>-seed<k>/`
-(config, metadata with versions, hardware and run time, `progress.csv`, and weights).
+(config, metadata with versions, hardware and run time, `progress.csv`, and weights). A run that stops
+part-way saves a checkpoint after every epoch; running the same script again continues it.
 
 | Step | Script | Config | Seeds |
 |---|---|---|---|

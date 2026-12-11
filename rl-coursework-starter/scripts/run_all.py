@@ -4,8 +4,9 @@
     python scripts/run_all.py --seeds 0 1 2 --configs configs/baseline.yaml
 
 A run whose folder already holds a completed run is skipped, so the script can be started again after an
-interruption (a Colab session ending, for example). A run that failed or did not finish is kept, renamed
-<run id>-incomplete-<time>, and started again: report such runs in the paper rather than deleting them.
+interruption. An unfinished run that saved a checkpoint is continued from its last finished epoch. A run that
+failed or did not finish without a checkpoint is kept, renamed <run id>-incomplete-<time>, and started again:
+report such runs in the paper rather than deleting them.
 """
 import argparse
 import datetime
@@ -39,6 +40,15 @@ def main():
                 status = json.loads(meta.read_text(encoding="utf-8")).get("status") if meta.exists() else "unknown"
                 if status == "completed":
                     skipped += 1
+                    continue
+                if (folder / "checkpoint" / "state.json").exists():
+                    print(f"continuing the unfinished run {folder.name} from its last checkpoint")
+                    result = subprocess.run([sys.executable, str(ROOT / "src" / "run_experiment.py"), "--config",
+                                             str(config), "--seed", str(seed), "--resume"])
+                    if result.returncode == 0:
+                        done += 1
+                    else:
+                        failed.append(f"{name}-seed{seed}")
                     continue
                 kept = folder.with_name(f"{folder.name}-incomplete-{stamp}")
                 folder.rename(kept)

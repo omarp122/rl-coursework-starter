@@ -92,6 +92,13 @@ class CsvLog:
         if len(self.rows) % 200 == 0:
             self.flush()
 
+    def load(self):
+        """Read the rows of an earlier, interrupted part of the same run."""
+        with open(self.path, newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            self.names = list(reader.fieldnames or [])
+            self.rows = list(reader)
+
     def flush(self):
         with open(self.path, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=self.names, restval="")
@@ -104,30 +111,46 @@ def main():
     parser.add_argument("--config", required=True, help="a configuration file in configs/")
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--out", default=str(ROOT / "results" / "raw"), help="where run folders go")
+    parser.add_argument("--resume", action="store_true",
+                        help="continue an unfinished run from its checkpoint (training code must support it)")
     args = parser.parse_args()
 
     config_path = Path(args.config).resolve()
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     run_id = f"{config['name']}-seed{args.seed}"
     out = Path(args.out) / run_id
-    if out.exists():
+    resuming = args.resume and (out / "checkpoint" / "state.json").exists()
+    if out.exists() and not resuming:
         sys.exit(f"{out} already exists. Rename or remove it to run again (scripts/run_all.py does this for you).")
-    out.mkdir(parents=True)
-    (out / "config.yaml").write_text(config_path.read_text(encoding="utf-8"), encoding="utf-8")
+    out.mkdir(parents=True, exist_ok=True)
+    if not resuming:
+        (out / "config.yaml").write_text(config_path.read_text(encoding="utf-8"), encoding="utf-8")
+    elif (out / "config.yaml").read_text(encoding="utf-8") != config_path.read_text(encoding="utf-8"):
+        sys.exit(f"{config_path.name} has changed since {run_id} started: a resumed run must use the same settings.")
 
     try:
         config_file = config_path.relative_to(ROOT).as_posix()
     except ValueError:
         config_file = config_path.as_posix()
-    meta = {"run_id": run_id, "name": config["name"], "label": config.get("label", config["name"]), "seed": args.seed,
-            "config_file": config_file, "started": now(), "git_commit": git_commit(),
-            "versions": versions(config.get("record_versions", [])), "hardware": hardware(), "status": "running"}
+    if resuming:
+        meta = json.loads((out / "metadata.json").read_text(encoding="utf-8"))
+        meta.setdefault("resumed", []).append({"at": now(), "git_commit": git_commit(),
+                                               "versions": versions(config.get("record_versions", [])),
+                                               "hardware": hardware()})
+        meta["status"] = "running"
+    else:
+        meta = {"run_id": run_id, "name": config["name"], "label": config.get("label", config["name"]),
+                "seed": args.seed, "config_file": config_file, "started": now(), "git_commit": git_commit(),
+                "versions": versions(config.get("record_versions", [])), "hardware": hardware(),
+                "status": "running"}
 
     def save_meta():
         (out / "metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     save_meta()
     log = CsvLog(out / "progress.csv")
+    if resuming and (out / "progress.csv").exists():
+        log.load()
     start = time.perf_counter()
     try:
         module_name, function_name = config["entry"].split(":")
@@ -135,7 +158,9 @@ def main():
         set_seeds(args.seed)
         params = dict(config.get("params", {}))
         params["run_dir"] = str(out)  # so the training code can save files (weights, logs) in the run folder
-        train(params, args.seed, log)
+        result = train(params, args.seed, log)
+        if result:
+            meta["result"] = result
         meta["status"] = "completed"
     except BaseException:
         meta["status"] = "failed"

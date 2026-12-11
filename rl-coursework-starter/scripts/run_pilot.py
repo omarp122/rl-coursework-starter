@@ -2,7 +2,8 @@
 
 Right-click this file in PyCharm -> Run. Expect several hours on a laptop CPU; leave the computer on and plugged in.
 Results go to results/raw/pilot-adaptive-seed0/ (progress.csv is updated every epoch, so you can push it at any time).
-If the run stops part-way, running this file again keeps the unfinished run (renamed) and starts a fresh one.
+If the run stops part-way (sleep, crash, closing PyCharm), run this file again: it continues from the last
+finished epoch, using the checkpoint saved in results/raw/pilot-adaptive-seed0/checkpoint/.
 """
 import subprocess
 import sys
