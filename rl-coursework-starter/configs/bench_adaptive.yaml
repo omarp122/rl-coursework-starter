@@ -1,0 +1,10 @@
+# Timing only (hpc/submit_benchmark.sh): seconds per epoch for different CPU core counts. Not used in results.
+name: bench-adaptive
+label: Core-count benchmark (3 epochs, timing only)
+entry: adaptive_classifier:train
+record_versions: [tensorflow, keras, sklearn, wfdb]
+params:
+  num_epochs: 3
+  batch_size: 80             # paper Sec. 4.1 (the function's default is 128)
+  n_batch_per_train_step: 5  # authors' prepare_RL.py ("B"): batches accumulated per optimiser step
+  widths: [32, 64, 128, 256] # beat lengths = decimation 8, 4, 2, 1 (authors' W_combinations)
