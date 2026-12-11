@@ -1,0 +1,4 @@
+# Contribution: measurement noise added to the test beats (scripts/prepare_noise.py).
+# Independent variable: SNR of electrode-motion noise. "clean" (no noise) is the control.
+noise_record: em          # NSTDB electrode-motion artefact, the noise type NSTDB calls the most troublesome
+snr_db: [24, 18, 12, 6, 0] # NSTDB's premade levels (it also has -6 dB); clean beats are the control condition

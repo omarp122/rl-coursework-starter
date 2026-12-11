@@ -1,0 +1,10 @@
+#!/bin/bash
+# Noisy test sets (em noise at 24, 18, 12, 6, 0 dB) and the SNR calibration check, about 3 minutes.
+# Submit from the project folder:  qsub hpc/prepare_noise.pbs   (after hpc/prepare_data.pbs)
+#PBS -N prepare_noise
+#PBS -l select=1:ncpus=1:mem=16gb
+#PBS -l walltime=01:00:00
+#PBS -j oe
+cd "$PBS_O_WORKDIR"
+source hpc/env.sh
+python scripts/prepare_noise.py
