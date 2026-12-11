@@ -1,7 +1,7 @@
 {
-  "next_epoch": 2,
-  "best_score": 0.5560546182096004,
-  "elapsed_s": 212.9,
+  "next_epoch": 3,
+  "best_score": 0.5878995358943939,
+  "elapsed_s": 318.0,
   "resumed_at_epochs": [],
-  "best_epoch": 1
+  "best_epoch": 2
 }
