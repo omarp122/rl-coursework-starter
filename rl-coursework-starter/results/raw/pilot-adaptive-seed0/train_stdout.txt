@@ -1,0 +1,38 @@
+train beats 40719, valid beats 10158, class weights {0: np.float64(0.35), 1: np.float64(39.8), 2: np.float64(7.59)}
+Epoch 0 -- Training Loss = 0.7365 -- Validation Mean Accuracy 0.7546  -- Validation Mean F1 0.4702
+Epoch 5 -- Training Loss = 0.3389 -- Validation Mean Accuracy 0.8723  -- Validation Mean F1 0.5767
+Epoch 10 -- Training Loss = 0.2205 -- Validation Mean Accuracy 0.9174  -- Validation Mean F1 0.6502
+Epoch 15 -- Training Loss = 0.1689 -- Validation Mean Accuracy 0.9690  -- Validation Mean F1 0.7747
+Epoch 20 -- Training Loss = 0.1331 -- Validation Mean Accuracy 0.9664  -- Validation Mean F1 0.7705
+Epoch 25 -- Training Loss = 0.1213 -- Validation Mean Accuracy 0.9774  -- Validation Mean F1 0.8063
+Epoch 30 -- Training Loss = 0.0916 -- Validation Mean Accuracy 0.9607  -- Validation Mean F1 0.7451
+Epoch 35 -- Training Loss = 0.0696 -- Validation Mean Accuracy 0.9802  -- Validation Mean F1 0.8282
+Epoch 40 -- Training Loss = 0.1032 -- Validation Mean Accuracy 0.9159  -- Validation Mean F1 0.6848
+Epoch 45 -- Training Loss = 0.0652 -- Validation Mean Accuracy 0.9773  -- Validation Mean F1 0.8224
+Epoch 50 -- Training Loss = 0.0603 -- Validation Mean Accuracy 0.9782  -- Validation Mean F1 0.8244
+Epoch 55 -- Training Loss = 0.0471 -- Validation Mean Accuracy 0.9748  -- Validation Mean F1 0.8003
+Epoch 60 -- Training Loss = 0.0496 -- Validation Mean Accuracy 0.9745  -- Validation Mean F1 0.7908
+Epoch 65 -- Training Loss = 0.0615 -- Validation Mean Accuracy 0.9725  -- Validation Mean F1 0.8004
+Epoch 70 -- Training Loss = 0.0418 -- Validation Mean Accuracy 0.9392  -- Validation Mean F1 0.7064
+Epoch 75 -- Training Loss = 0.0230 -- Validation Mean Accuracy 0.9847  -- Validation Mean F1 0.8540
+Epoch 80 -- Training Loss = 0.0231 -- Validation Mean Accuracy 0.9897  -- Validation Mean F1 0.8840
+Epoch 85 -- Training Loss = 0.0284 -- Validation Mean Accuracy 0.9801  -- Validation Mean F1 0.8304
+Epoch 90 -- Training Loss = 0.0658 -- Validation Mean Accuracy 0.9709  -- Validation Mean F1 0.7947
+Epoch 95 -- Training Loss = 0.0313 -- Validation Mean Accuracy 0.9713  -- Validation Mean F1 0.7868
+Epoch 100 -- Training Loss = 0.0584 -- Validation Mean Accuracy 0.9813  -- Validation Mean F1 0.8310
+Epoch 105 -- Training Loss = 0.0264 -- Validation Mean Accuracy 0.9883  -- Validation Mean F1 0.8674
+Epoch 110 -- Training Loss = 0.0424 -- Validation Mean Accuracy 0.9604  -- Validation Mean F1 0.7623
+Epoch 115 -- Training Loss = 0.0249 -- Validation Mean Accuracy 0.9873  -- Validation Mean F1 0.8682
+Epoch 120 -- Training Loss = 0.0175 -- Validation Mean Accuracy 0.9925  -- Validation Mean F1 0.9074
+Epoch 125 -- Training Loss = 0.0271 -- Validation Mean Accuracy 0.9885  -- Validation Mean F1 0.8849
+Epoch 130 -- Training Loss = 0.0150 -- Validation Mean Accuracy 0.9731  -- Validation Mean F1 0.8064
+Epoch 135 -- Training Loss = 0.0288 -- Validation Mean Accuracy 0.9889  -- Validation Mean F1 0.8810
+Epoch 140 -- Training Loss = 0.0182 -- Validation Mean Accuracy 0.9898  -- Validation Mean F1 0.8812
+Epoch 145 -- Training Loss = 0.0407 -- Validation Mean Accuracy 0.9848  -- Validation Mean F1 0.8541
+Best Validation Accuracy [[0.8639]
+ [0.9447]
+ [0.9353]
+ [0.9054]]
+Training Finished! 
+------------------
+
