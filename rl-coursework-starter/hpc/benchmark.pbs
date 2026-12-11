@@ -8,4 +8,4 @@ cd "$PBS_O_WORKDIR"
 source hpc/env.sh
 python src/run_experiment.py --config configs/bench_adaptive.yaml --seed 0 --out "$TMPDIR/bench"
 mkdir -p results/benchmark
-cp "$TMPDIR/bench/bench-adaptive-seed0/progress.csv" "results/benchmark/cores$(nproc).csv"
+cp "$TMPDIR/bench/bench-adaptive-seed0/progress.csv" "results/benchmark/cores${CORES}.csv"
