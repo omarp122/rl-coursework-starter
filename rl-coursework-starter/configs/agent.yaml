@@ -1,0 +1,11 @@
+# Reproduction + contribution: the authors' DQN agent trained on clean validation beats (paper Sec. 3.3),
+# then tested on clean test beats (reproduction) and on the same beats with em noise (contribution).
+# Needs the "adaptive" run of the same seed and the noisy test sets from scripts/prepare_noise.py.
+name: agent
+label: DRL sampling agent, clean and noisy test sets
+entry: agent_pipeline:train
+record_versions: [torch, tensorflow, keras, numpy]
+params:
+  classifier_run: adaptive   # uses results/raw/adaptive-seed<k>/best.weights.h5
+  noise_record: em           # as configs/noise.yaml
+  snr_db: [24, 18, 12, 6, 0]

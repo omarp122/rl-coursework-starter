@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--configs", nargs="+", help="default: every .yaml file in configs/")
     args = parser.parse_args()
     configs = [Path(c) for c in args.configs] if args.configs else sorted((ROOT / "configs").glob("*.yaml"))
+    configs = [c for c in configs if "entry" in yaml.safe_load(c.read_text(encoding="utf-8"))]  # skip data-only files
     raw = ROOT / "results" / "raw"
     raw.mkdir(parents=True, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")

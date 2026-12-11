@@ -1,0 +1,11 @@
+#!/bin/bash
+# Fixed-rate baselines (4 widths), seeds 0-4 as a job array. Independent of the other jobs.
+# Submit:  qsub hpc/constant.pbs
+#PBS -N constant
+#PBS -J 0-4
+#PBS -l select=1:ncpus=8:mem=16gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+cd "$PBS_O_WORKDIR"
+source hpc/env.sh
+python scripts/run_all.py --seeds "$PBS_ARRAY_INDEX" --configs configs/constant.yaml

@@ -1,0 +1,11 @@
+#!/bin/bash
+# DQN agent + clean/noisy evaluation, seeds 0-4. Needs the adaptive runs and the noisy test sets, so submit it
+# with a dependency (hpc/submit_main.sh does this) or after both have finished:  qsub hpc/agent.pbs
+#PBS -N agent
+#PBS -J 0-4
+#PBS -l select=1:ncpus=4:mem=32gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+cd "$PBS_O_WORKDIR"
+source hpc/env.sh
+python scripts/run_all.py --seeds "$PBS_ARRAY_INDEX" --configs configs/agent.yaml

@@ -1,0 +1,10 @@
+#!/bin/bash
+# Send finished (or in-progress) results to GitHub. Run on the login node from the project folder:
+#   bash hpc/push_results.sh
+# Commits only the results/ folder (large data files are git-ignored), so it never touches the code.
+set -e
+git pull --quiet --rebase --autostash
+git add results/
+if git diff --cached --quiet; then echo "Nothing new to push."; exit 0; fi
+git -c user.name="op122 (CX3)" -c user.email="op122@cx3.invalid" commit --quiet -m "Results from CX3 ($(date '+%d %b %Y %H:%M'))"
+git push --quiet && echo "Pushed: $(git log -1 --format='%h %s')"
