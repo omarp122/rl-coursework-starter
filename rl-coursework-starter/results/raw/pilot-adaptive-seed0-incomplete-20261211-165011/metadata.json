@@ -1,0 +1,24 @@
+{
+  "run_id": "pilot-adaptive-seed0",
+  "name": "pilot-adaptive",
+  "label": "Adaptive classifier, pilot (150 epochs)",
+  "seed": 0,
+  "config_file": "configs/pilot_adaptive.yaml",
+  "started": "2026-12-11T00:03:01+00:00",
+  "git_commit": "93165a3870e02462dca03faaf76bedcd7036c231 (with uncommitted changes)",
+  "versions": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "yaml": "6.0.4",
+    "tensorflow": "2.22.0",
+    "keras": "3.16.0",
+    "sklearn": "1.9.1",
+    "wfdb": "6.2.0"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpu_count": 16
+  },
+  "status": "running"
+}
