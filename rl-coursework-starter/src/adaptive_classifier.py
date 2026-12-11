@@ -18,6 +18,7 @@ import contextlib
 import io
 import random
 import sys
+import time
 import types
 from pathlib import Path
 
@@ -33,12 +34,14 @@ class _F1Record:
 
     def __init__(self, log, widths):
         self.log, self.widths, self.n = log, widths, 0
+        self.start = time.perf_counter()
 
     def add(self, f1):
         epoch, w = divmod(self.n, len(self.widths))
         self.n += 1
         self.log(epoch=epoch, width=self.widths[w], decimation=256 // self.widths[w], f1_N=f1[0], f1_S=f1[1],
-                 f1_V=f1[2], f1_mean=float(np.mean(f1)))
+                 f1_V=f1[2], f1_mean=float(np.mean(f1)),
+                 elapsed_s=round(time.perf_counter() - self.start, 1))
         if w == len(self.widths) - 1:
             self.log.flush()  # keep progress.csv current, so a long run can be inspected while it trains
 
