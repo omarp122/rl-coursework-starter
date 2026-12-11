@@ -10,3 +10,4 @@ wfdb>=4.1,<7          # reads PhysioNet records; 6.x renames rdrecord, which sti
 torch>=2.1            # the authors' DQL agent (PyTorch)
 tensorflow>=2.15      # the authors' adaptive CNN classifier (Keras); CPU build is enough
 requests              # imported (unused) by the authors' models.py
+tabulate
