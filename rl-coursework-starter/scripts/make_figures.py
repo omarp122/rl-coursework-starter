@@ -7,7 +7,8 @@ Reads (whatever exists; missing parts are skipped with a note):
   agent-seed*/progress.csv                    agent, fixed rates, random, oracle on clean and noisy test sets
   pilot-adaptive-seed0/progress.csv           pilot validation F1 per epoch
 Writes results/tables/*.csv|md and results/figures/*.png. Means are over seeds; "ci95" is the half-width of the
-95% t-interval over seeds (empty with one seed). Paper values are copied from Demirel et al. 2023, Table 1.
+95% Student-t interval over seeds, mean ± t(0.975, n-1)·s/√n (empty with one seed); with only
+5 seeds a t-interval is used rather than a bootstrap, which is unreliable at such small n. Paper values are copied from Demirel et al. 2023, Table 1.
 """
 import argparse
 import re
@@ -32,6 +33,12 @@ POLICIES = {"agent": ("DRL agent", "#257de0"), "fixed_dec1": ("Full rate (dec 1)
             "fixed_dec8": ("Lowest rate (dec 8)", "#00b894"), "random": ("Random rate", "#f2a600"),
             "oracle": ("Oracle (best possible)", "#6a4ce2")}
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
+
+
+def _save(fig, stem):
+    """PNG for viewing, PDF (vector) for the report."""
+    fig.savefig(stem.with_suffix(".png"), dpi=200)
+    fig.savefig(stem.with_suffix(".pdf"))
 
 
 def ci95(x):
@@ -164,7 +171,7 @@ def main():
         fig.suptitle("Test performance as electrode-motion noise increases (bands: 95% CI over seeds)",
                      x=0.01, ha="left", fontsize=11, color=INK)
         fig.tight_layout(rect=(0, 0.07, 1, 1))
-        fig.savefig(figs / "fig_performance_vs_snr.png", dpi=200)
+        _save(fig, figs / "fig_performance_vs_snr")
         plt.close(fig)
 
         # ---- Fig 2: what the agent chooses, and what it costs
@@ -190,7 +197,7 @@ def main():
         ax2.set_xticks(x, [label(c) for c in conds])
         ax2.set_ylim(bottom=0)
         fig.tight_layout()
-        fig.savefig(figs / "fig_agent_actions_and_flops.png", dpi=200)
+        _save(fig, figs / "fig_agent_actions_and_flops")
         plt.close(fig)
 
         # ---- Fig 3: control - does noise hurt through the agent's choices or through the classifier?
@@ -210,7 +217,7 @@ def main():
                 ax.set_xlabel("noise level (SNR)", fontsize=9, color=MUTED)
             axes[0].legend(fontsize=8, frameon=False)
             fig.tight_layout()
-            fig.savefig(figs / "fig_clean_decision_control.png", dpi=200)
+            _save(fig, figs / "fig_clean_decision_control")
             plt.close(fig)
 
     # ---- Fig 4: pilot learning curves (justifies the epoch cap)
@@ -225,7 +232,7 @@ def main():
         ax.set_xlabel("epoch", fontsize=9, color=MUTED)
         ax.legend(fontsize=8, frameon=False, loc="lower right")
         fig.tight_layout()
-        fig.savefig(figs / "fig_pilot_validation_f1.png", dpi=200)
+        _save(fig, figs / "fig_pilot_validation_f1")
         plt.close(fig)
     print(f"tables -> {tables}\nfigures -> {figs}")
 
