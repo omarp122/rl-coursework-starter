@@ -160,7 +160,10 @@ def main():
                 d = agent[agent.policy == pol].groupby("condition")[col]
                 m = 100 * d.mean().reindex(conds).values
                 e = 100 * d.agg(ci95).reindex(conds).values
-                ax.plot(x, m, color=colour, linewidth=2, marker="o", markersize=5, label=name)
+                for _, run in agent[agent.policy == pol].groupby("seed"):  # each seed, faint
+                    ax.plot(x, 100 * run.set_index("condition")[col].reindex(conds).values, color=colour,
+                            linewidth=0.8, alpha=0.3)
+                ax.plot(x, m, color=colour, linewidth=2.2, marker="o", markersize=5, label=name)
                 if not np.all(np.isnan(e)):
                     ax.fill_between(x, m - e, m + e, color=colour, alpha=0.15, linewidth=0)
             style(ax, title, "%")
@@ -168,7 +171,7 @@ def main():
             ax.set_xlabel("noise level (SNR)", fontsize=9, color=MUTED)
         handles, names = axes[0].get_legend_handles_labels()
         fig.legend(handles, names, fontsize=8, frameon=False, loc="lower center", ncol=len(names))
-        fig.suptitle("Test performance as electrode-motion noise increases (bands: 95% CI over seeds)",
+        fig.suptitle("Test performance as electrode-motion noise increases (thin: each seed; bold: mean; band: 95% CI)",
                      x=0.01, ha="left", fontsize=11, color=INK)
         fig.tight_layout(rect=(0, 0.07, 1, 1))
         _save(fig, figs / "fig_performance_vs_snr")
@@ -220,7 +223,29 @@ def main():
             _save(fig, figs / "fig_clean_decision_control")
             plt.close(fig)
 
-    # ---- Fig 4: pilot learning curves (justifies the epoch cap)
+    # ---- Fig 4: training curves of the adaptive classifier, every seed (faint), mean (bold), 95% CI (band)
+    curves = {}
+    for f in sorted(raw.glob("adaptive-seed*/progress.csv")):
+        d = pd.read_csv(f).pivot(index="epoch", columns="width", values="f1_mean").mean(axis=1)
+        curves[int(re.findall(r"seed(\d+)", f.parent.name)[0])] = d
+    if curves:
+        c = pd.DataFrame(curves)  # epochs x seeds
+        fig, ax = plt.subplots(figsize=(7, 3.4))
+        for seed in c.columns:
+            ax.plot(c.index, c[seed].rolling(10, min_periods=1).mean(), color="#257de0", linewidth=0.8, alpha=0.3)
+        sm = c.rolling(10, min_periods=1).mean()
+        m, e = sm.mean(axis=1), sm.apply(ci95, axis=1)
+        ax.plot(c.index, m, color="#257de0", linewidth=2.2, label=f"mean of {c.shape[1]} seeds")
+        if not e.isna().all():
+            ax.fill_between(c.index, m - e, m + e, color="#257de0", alpha=0.15, linewidth=0, label="95% CI")
+        style(ax, "Adaptive classifier: validation F1 (10-epoch average, mean of 4 rates)", "mean F1 (N, S, V)")
+        ax.set_xlabel("epoch", fontsize=9, color=MUTED)
+        ax.legend(fontsize=8, frameon=False, loc="lower right")
+        fig.tight_layout()
+        _save(fig, figs / "fig_classifier_training")
+        plt.close(fig)
+
+    # ---- Fig 5: pilot learning curves (justifies the epoch cap)
     pilot = raw / "pilot-adaptive-seed0" / "progress.csv"
     if pilot.exists():
         d = pd.read_csv(pilot).pivot(index="epoch", columns="width", values="f1_mean").mean(axis=1)
