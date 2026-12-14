@@ -2,11 +2,10 @@
 # Fixed-rate baselines (4 widths), seeds 0-4 as a job array. Independent of the other jobs.
 # Submit:  qsub hpc/constant.pbs
 #PBS -N constant
-# Cores: 8 (results/benchmark/ s/epoch: 4 ~112, 8 ~57, 16 ~49, 32 ~54). 16-core requests waited >1 day in the
-# CX3 queue (Dec 2026) while 8-core jobs started within minutes, so 8 gives the earliest finish.
+# Small request (4 cores, 8 GB, 6 h) so CX3 can fit these short Keras runs into gaps between larger jobs.
 #PBS -J 0-4
-#PBS -l select=1:ncpus=8:mem=16gb
-#PBS -l walltime=12:00:00
+#PBS -l select=1:ncpus=4:mem=8gb
+#PBS -l walltime=06:00:00
 #PBS -j oe
 cd "$PBS_O_WORKDIR"
 source hpc/env.sh
