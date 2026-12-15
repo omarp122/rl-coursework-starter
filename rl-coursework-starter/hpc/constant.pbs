@@ -2,10 +2,11 @@
 # Fixed-rate baselines (4 widths), seeds 0-4 as a job array. Independent of the other jobs.
 # Submit:  qsub hpc/constant.pbs
 #PBS -N constant
-# Small request (4 cores, 8 GB, 6 h) so CX3 can fit these short Keras runs into gaps between larger jobs.
+# 8 cores, 16 GB, 12 h: at 4 cores / 6 h a seed needed ~6 h and one hit the limit (Dec 2026). This script has no
+# checkpoint, so a seed that hits the limit restarts; completed seeds are skipped when resubmitted.
 #PBS -J 0-4
-#PBS -l select=1:ncpus=4:mem=8gb
-#PBS -l walltime=06:00:00
+#PBS -l select=1:ncpus=8:mem=16gb
+#PBS -l walltime=12:00:00
 #PBS -j oe
 cd "$PBS_O_WORKDIR"
 source hpc/env.sh
