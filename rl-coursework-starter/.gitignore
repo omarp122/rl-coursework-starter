@@ -24,3 +24,8 @@ data/processed/
 # PBS job output files (the runs themselves are logged in results/raw/)
 *.o[0-9]*
 *.e[0-9]*
+
+# temporary files left in a run folder if a job is killed (the data link, Keras checkpoint, agent work folder)
+results/raw/*/all_data.pickle
+results/raw/*/*.keras
+results/raw/*/work/
