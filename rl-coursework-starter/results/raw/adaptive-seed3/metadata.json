@@ -1,0 +1,41 @@
+{
+  "run_id": "adaptive-seed3",
+  "name": "adaptive",
+  "label": "Adaptive classifier (reproduction)",
+  "seed": 3,
+  "config_file": "configs/adaptive.yaml",
+  "started": "2026-12-14T11:14:01+00:00",
+  "git_commit": "4a58b96665719f6bda2cd961b3a0ddcd4014f604 (with uncommitted changes)",
+  "versions": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "yaml": "6.0.4",
+    "tensorflow": "2.22.0",
+    "keras": "3.16.0",
+    "sklearn": "1.9.1",
+    "wfdb": "6.3.0"
+  },
+  "hardware": {
+    "host": "cx3-3-21",
+    "platform": "Linux-4.18.0-553.144.1.el8_10.x86_64-x86_64-with-glibc2.28",
+    "cpu_model": "AMD EPYC 7742 64-Core Processor",
+    "cpu_count_node": 128,
+    "ram_gb_node": 1007.2,
+    "gpus": [],
+    "cpu_count_usable": 8,
+    "pbs": {
+      "job_id": "172540[3].pbs-8",
+      "job_name": "adaptive",
+      "ncpus": "1",
+      "queue": "v1_small24a"
+    }
+  },
+  "status": "completed",
+  "result": {
+    "best_epoch": 337,
+    "best_val_f1_mean": 0.9270300964514414,
+    "resumed_at_epochs": []
+  },
+  "finished": "2026-12-14T21:12:54+00:00",
+  "wall_clock_seconds": 35869.2
+}

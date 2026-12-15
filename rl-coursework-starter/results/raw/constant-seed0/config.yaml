@@ -1,0 +1,7 @@
+# Reproduction: fixed-rate baselines (paper Table 1, "Baseline-Fs/x"), the authors' dana_MIT_constant.py unchanged.
+# Cheap enough to keep the script's own budget: 500 epochs with early stopping (patience 100) on validation F1.
+name: constant
+label: Fixed-rate baseline CNNs (reproduction)
+entry: constant_baseline:train
+record_versions: [tensorflow, keras, sklearn]
+params: {}

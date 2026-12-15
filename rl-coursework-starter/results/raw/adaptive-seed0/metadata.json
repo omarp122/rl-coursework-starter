@@ -30,5 +30,12 @@
       "queue": "v1_small24a"
     }
   },
-  "status": "running"
+  "status": "completed",
+  "result": {
+    "best_epoch": 460,
+    "best_val_f1_mean": 0.9224855055411657,
+    "resumed_at_epochs": []
+  },
+  "finished": "2026-12-14T18:36:59+00:00",
+  "wall_clock_seconds": 36266.2
 }
