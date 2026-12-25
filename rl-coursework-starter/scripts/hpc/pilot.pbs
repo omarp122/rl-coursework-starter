@@ -1,10 +1,10 @@
 #!/bin/bash
-# Pilot: adaptive classifier, seed 0, up to 150 epochs. Submit:  qsub hpc/pilot.pbs
+# Pilot: adaptive classifier, seed 0, up to 150 epochs. Submit:  qsub scripts/hpc/pilot.pbs
 # If the job hits its time limit, submit it again: it continues from the last finished epoch.
 #PBS -N pilot
 #PBS -l select=1:ncpus=8:mem=16gb
 #PBS -l walltime=24:00:00
 #PBS -j oe
 cd "$PBS_O_WORKDIR"
-source hpc/env.sh
+source scripts/hpc/env.sh
 python scripts/run_pilot.py

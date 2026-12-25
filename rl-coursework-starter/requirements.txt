@@ -1,5 +1,5 @@
-# Python 3.11 (tested in the cloud on 3.13; Omar's Windows PC: record the version you use).
-# After installing, record exact versions with:  pip freeze > requirements-lock.txt
+# Python 3.11. Versions used for the reported runs (CX3, recorded in each results/raw/<run>/metadata.json):
+# python 3.11.18, numpy 2.4.6, tensorflow 2.22.0, keras 3.16.0, torch 2.15.0, scikit-learn 1.9.1, wfdb 6.3.0, pyyaml 6.0.4
 numpy>=1.26
 scipy>=1.11
 pandas>=2.0
@@ -10,4 +10,5 @@ wfdb>=4.1,<7          # reads PhysioNet records; 6.x renames rdrecord, which sti
 torch>=2.1            # the authors' DQL agent (PyTorch)
 tensorflow>=2.15      # the authors' adaptive CNN classifier (Keras); CPU build is enough
 requests              # imported (unused) by the authors' models.py
-tabulate
+tabulate              # Markdown tables (make_figures.py)
+jinja2                # LaTeX tables (make_figures.py)

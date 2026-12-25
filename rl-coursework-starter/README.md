@@ -1,107 +1,149 @@
-# Robustness of Deep RL-Based Adaptive ECG Sampling Under Measurement Noise
+# Adaptive ECG Sampling with Deep RL: Robustness to Electrode-Motion Noise
 
-BIOE70077 coursework. It reproduces the adaptive-sampling result of Demirel et al. (2023) on MIT-BIH, then tests
-whether the clean-trained policy still works when the test ECG contains electrode-motion noise.
+## Coursework task
 
-## Question and design (fixed before the main runs)
-
-- **Question.** The DRL agent picks a sampling rate per heartbeat (decimation 8, 4, 2 or 1). It was trained on
-  clean beats. How do its accuracy and its savings change when the test beats are noisy?
-- **Hypothesis.** As noise increases, the agent's VEB and SVEB F1 fall faster than at the full fixed rate, and
-  its share of low rates changes, so its FLOPs saving changes too.
-- **Independent variable.** SNR of NSTDB electrode-motion (`em`) noise added to the test beats: 24, 18, 12, 6,
-  0 dB. The clean test set is the control.
-- **Dependent variables.** Overall accuracy and AAMI VEB/SVEB accuracy, sensitivity, specificity, PPV and F1;
-  the share of beats at each rate; FLOPs reduction versus the full rate.
-- **Comparators.** The same classifier at fixed rates (dec 1 and dec 8), a random rate, and an oracle (the best
-  rate per beat, an upper bound).
-- **Control.** "Clean decisions" scores the noisy beats at the rates the agent chose on the clean beats. It
-  separates harm caused by the agent's choices from harm caused by the classifier.
-- **Seeds.** 0–4 for every model. Tables give the mean ± 95% t-interval over seeds.
-- **Unchanged from the paper.** Architectures, hyperparameters, data split and reward. The policy is never
-  retrained on noise.
-- **Reduced scale.** The adaptive classifier trains for a capped number of epochs (the paper uses 500), chosen
-  from the pilot run (see "Epoch cap"). The fixed-rate baselines keep the authors' 500 epochs with early stopping.
+Demirel et al. (2023) train a Double DQN agent to choose, beat by beat, how finely to sample the ECG (decimation 8, 4,
+2 or 1), trading arrhythmia-classification accuracy against computation. This project reproduces their clean-data
+result (Table 1) and then asks: **does the clean-trained policy stay accurate and efficient when the test ECG contains
+electrode-motion noise?** Hypothesis: as SNR falls, the agent's VEB/SVEB F1 drops faster than at the fixed full rate,
+and its choice of rates, and therefore its FLOPs saving, shifts.
 
 ## Source paper and repository
 
-- **Paper.** B. U. Demirel, L. Chen and M. A. Al Faruque, "Data-driven Energy-efficient Adaptive Sampling Using
-  Deep Reinforcement Learning", ACM Trans. Comput. Healthcare 4(3), 19, 2023. https://doi.org/10.1145/3598301
-- **Code.** https://github.com/Berken-demirel/AdaptiveSampling-DRL at commit
-  `ef5c35c97e3470705cb898125082e0ee00e9e277`, included unchanged in `third_party/AdaptiveSampling-DRL/`.
-- **Licence.** None is stated. The module supervisor confirmed that use for this coursework is acceptable.
+- Paper: B. U. Demirel, L. Chen and M. A. Al Faruque, "Data-driven Energy-efficient Adaptive Sampling Using Deep
+  Reinforcement Learning", ACM Trans. Comput. Healthcare 4(3), article 19, 2023. https://doi.org/10.1145/3598301
+- Repository: https://github.com/Berken-demirel/AdaptiveSampling-DRL
+- Version you built from: commit `ef5c35c97e3470705cb898125082e0ee00e9e277` (21 January 2023)
+- Licence: none stated; use for this coursework confirmed acceptable by the module supervisor
 
-## What is mine and what is theirs
+## My contribution
 
-Everything in `third_party/` is the authors' code and is not modified. Their scripts run as written, and our
-code only calls them.
+Everything in `third_party/AdaptiveSampling-DRL/` is unchanged from the repository above. Their scripts are run as
+written. My code calls them and adds shims only for libraries that changed since 2023 (`tensorflow_addons` →
+`keras.metrics.F1Score`, `pickle5` → `pickle`, Keras 3 file names), as listed at the top of each file.
 
-| File | What it does |
-|---|---|
-| `scripts/prepare_data.py` | runs their `data_prep_MIT-BIH_beat.py` on the local PhysioNet files |
-| `scripts/prepare_noise.py` (mine) | adds NSTDB `em` noise at a set SNR, using NSTDB's own SNR definition, checked against NSTDB's premade records, then runs their data prep |
-| `src/adaptive_classifier.py` | runs their `dimension_adaptive_training` (adaptive CNN), adds per-epoch logging and checkpoint/resume |
-| `src/constant_baseline.py` | runs their `dana_MIT_constant.py` (fixed-rate CNNs) with compatibility shims for current libraries |
-| `src/agent_pipeline.py` | builds their reward tables, trains their DQN (`DQL_trainer.py`), runs their `experiment.py`; the noisy test sets, comparator policies and clean-decision control are mine |
-| `src/run_experiment.py`, `scripts/run_all.py`, `scripts/make_figures.py`, `hpc/` | run logging, resuming, figures and cluster jobs |
+- **Reproduction wrappers:**
+  - `scripts/prepare_data.py` runs their data preparation.
+  - `src/adaptive_classifier.py` runs their adaptive CNN training, with per-epoch logging and checkpoint/resume.
+  - `src/constant_baseline.py` runs their fixed-rate CNNs.
+  - `src/agent_pipeline.py` runs their reward tables, DQN training and evaluation.
+- **Contribution (my own):**
+  - `scripts/prepare_noise.py` adds NSTDB electrode-motion noise at 24, 18, 12, 6 and 0 dB, using NSTDB's SNR
+    definition, checked against its premade records (`results/data_check/snr_calibration.csv`).
+  - In `src/agent_pipeline.py`: the noisy test conditions, the comparison policies (fixed rates, random, oracle) and
+    the clean-decision control (noisy beats scored at the rates chosen on the clean beats).
+  - `configs/noise.yaml` and `configs/agent.yaml`.
+- **Infrastructure:**
+  - `src/run_experiment.py` and `scripts/run_all.py`, adapted from the starter.
+  - `scripts/make_figures.py`.
+  - `scripts/hpc/`: Imperial CX3 PBS jobs.
 
-The compatibility shims cover libraries that changed after 2023: `tensorflow_addons` is replaced by
-`keras.metrics.F1Score`, `pickle5` by `pickle`, and the Keras 3 file names. Each one is documented at the top of
-the file that uses it.
+## Installation
 
-## Data
+```
+conda create -n ecgrl python=3.11
+conda activate ecgrl
+pip install -r requirements.txt
+```
 
-- MIT-BIH Arrhythmia Database v1.0.0, https://physionet.org/content/mitdb/1.0.0/ (ODC-By 1.0), in `data/raw/mitdb/`.
-- MIT-BIH Noise Stress Test Database v1.0.0, https://physionet.org/content/nstdb/1.0.0/ (ODC-By 1.0), in `data/raw/nstdb/`.
+The reported runs used Python 3.11.18, numpy 2.4.6, tensorflow 2.22.0, keras 3.16.0, torch 2.15.0, scikit-learn
+1.9.1 and wfdb 6.3.0. Each run records its versions in `results/raw/<run>/metadata.json`. On CX3,
+`bash scripts/hpc/setup.sh` does the same.
 
-Processed beats go to `data/processed/` and are not committed, because they are rebuilt by the prepare scripts.
+## Data and environment setup
 
-## Running it (Imperial CX3)
+- MIT-BIH Arrhythmia Database v1.0.0, https://physionet.org/content/mitdb/1.0.0/, in `data/raw/mitdb/`
+- MIT-BIH Noise Stress Test Database v1.0.0 (record `em`), https://physionet.org/content/nstdb/1.0.0/, in `data/raw/nstdb/`
 
-Log in with `ssh <user>@login.cx3.hpc.imperial.ac.uk` and go to the project folder. The login node only queues
-jobs; all training runs on compute nodes through PBS.
+```
+python scripts/prepare_data.py     # authors' beat extraction and DS100/DS200 split -> data/processed/all_data.pickle
+python scripts/prepare_noise.py    # noisy test sets -> data/processed/noisy/em_<snr>dB.pickle
+```
 
-| Step | Command | What it runs | Time |
-|---|---|---|---|
-| 1. One-time setup | `bash hpc/setup.sh` | conda env `ecgrl` (Python 3.11) + `requirements.txt` | ~15 min |
-| 2. Pilot | `bash hpc/submit_pilot.sh` | data prep → smoke test + pilot (seed 0, 150 epochs) | 5–10 h |
-| 3. Main runs | `bash hpc/submit_main.sh` | noisy test sets; adaptive classifier and fixed-rate baselines, seeds 0–4 in parallel; then the agent | see below |
-| 4. Results to GitHub | `bash hpc/push_results.sh` | commits `results/` only | seconds |
-| 5. Tables and figures | `python scripts/make_figures.py` | reads `results/raw/`, writes `results/tables/` and `results/figures/` | seconds |
+The environment is the authors' offline one. Each step is one heartbeat, and the reward is set by whether the
+classifier is correct at the chosen rate.
 
-Check jobs with `qstat -u $USER` (Q = waiting, R = running). Each run writes to `results/raw/<name>-seed<k>/`:
-- `config.yaml`;
-- `metadata.json` (versions, CPU/GPU, RAM, cores, PBS job ID, wall-clock time);
-- `progress.csv`;
-- weights.
+## Running the experiments
 
-A job that hits its time limit can be submitted again, and it resumes from its last finished epoch.
+| Experiment | Command | Seeds |
+|---|---|---|
+| Pilot (epoch budget) | `python src/run_experiment.py --config configs/pilot_adaptive.yaml --seed 0` | 0 |
+| Baseline: fixed-rate CNNs | `python src/run_experiment.py --config configs/constant.yaml --seed 0` | 0, 1, 2, 3, 4 |
+| Baseline: adaptive classifier | `python src/run_experiment.py --config configs/adaptive.yaml --seed 0` | 0, 1, 2, 3, 4 |
+| Agent, clean + noisy tests | `python src/run_experiment.py --config configs/agent.yaml --seed 0` | 0, 1, 2, 3, 4 |
+| Everything | `python scripts/run_all.py --seeds 0 1 2 3 4 --configs configs/constant.yaml configs/adaptive.yaml configs/agent.yaml` | |
 
-Locally (PyCharm), the same steps are available by right-clicking `scripts/run_smoke_test.py`, `scripts/run_pilot.py`
-or `scripts/run_all.py`.
+On CX3, `bash scripts/hpc/submit_main.sh` queues all of these, with the agent waiting for the classifiers. A run that
+stops resumes from its last epoch. The hyperparameters of each condition are in its configuration file in `configs/`.
+The paper's 500 epochs were kept, because the pilot was still improving at epoch 150 (`figures/fig_pilot_validation_f1`).
 
-## Epoch cap
+## Expected runtime and hardware
 
-_To be filled in from the pilot (`results/figures/fig_pilot_validation_f1.png`): the epoch at which validation F1
-stops improving, and the cap chosen._
+Imperial CX3, AMD EPYC 7742 CPU nodes, no GPU.
 
-## Outputs
+| Run | Cores | Time per seed |
+|---|---|---|
+| Adaptive classifier, 500 epochs | 8 | 7.9–10.1 h |
+| Fixed-rate CNNs | 4–8 | 3.9–7.9 h |
+| Agent | 4 | about 6 min |
+| Data and noise preparation | 1 | a few minutes |
+
+Seeds ran in parallel when CX3 had space. Core counts were chosen from `results/benchmark/`. Each run records its
+wall-clock time, hardware and PBS job ID in `results/raw/<run>/metadata.json`.
+
+## Regenerating the figures and tables
+
+```
+python scripts/make_figures.py
+```
+
+reads every completed run in `results/raw/` and writes:
 
 | Output | File |
 |---|---|
-| Table 1 reproduction vs paper | `results/tables/table1_reproduction.md` |
-| All conditions × policies (mean, CI) | `results/tables/noise_summary.csv` |
-| Performance vs SNR | `results/figures/fig_performance_vs_snr.png` |
-| Agent's chosen rates and FLOPs saving vs SNR | `results/figures/fig_agent_actions_and_flops.png` |
-| Clean-decision control | `results/figures/fig_clean_decision_control.png` |
-| Pilot learning curves | `results/figures/fig_pilot_validation_f1.png` |
-| SNR calibration check against NSTDB | `results/data_check/snr_calibration.csv` |
+| Table 1 reproduction vs paper (mean ± 95% t-interval, 5 seeds) | `results/table1_reproduction.{md,tex,csv}` |
+| Every condition × policy × metric | `results/noise_summary.csv` |
+| Performance vs SNR (each seed, mean, 95% CI) | `figures/fig_performance_vs_snr.{pdf,png}` |
+| Agent's rate choices and FLOPs saving vs SNR | `figures/fig_agent_actions_and_flops.{pdf,png}` |
+| Clean-decision control | `figures/fig_clean_decision_control.{pdf,png}` |
+| Classifier training curves, 5 seeds | `figures/fig_classifier_training.{pdf,png}` |
+| Pilot learning curve | `figures/fig_pilot_validation_f1.{pdf,png}` |
 
-## Generative AI acknowledgement
+## Known limitations
 
-_To be completed by the author: tools and versions used (including Claude Code, Anthropic), what they were used
-for, and a statement that all reported results come from the logged runs in `results/raw/`._
+- **One noise type.** Only electrode-motion noise from a single NSTDB recording was added, and only to test beats.
+  The classifier and agent never see noise in training, by design.
+- **Five seeds.** One seed's agent (seed 3) chose decimation 4 almost everywhere (4.1× FLOPs saving, against 7.1–8.0×
+  for the others), so the FLOPs interval is wide.
+- **Paper text vs released code.** The released code was used unchanged: PyTorch default weight initialisation rather
+  than "unit standard deviation", and 6 exploring passes plus a 7th greedy pass that still updates the network.
+- **Library versions.** Newer libraries than the authors' required the compatibility shims listed above.
+- **Thread count in early runs.** The pilot and first benchmark ran single-threaded, because CX3 presets
+  `OMP_NUM_THREADS=1`. This changed their run time, not their results.
+- **Copies of incomplete runs are kept.** Folders ending `-incomplete-<time>` in `results/raw/` are runs that stopped
+  and were restarted. They are not used in the results.
 
-## Licences
+## Generative AI acknowledgement and collaboration
 
-See `LICENSE_NOTES.md`.
+_To be completed by the author:_ Claude Code (Anthropic), model Claude Opus 5.5, used through claude.ai to write the
+wrapper, noise, figure and HPC code, debug runs and check results against the paper. _Statement that the submitted
+work is your own and that every reported result comes from the logged runs in `results/raw/`; collaborators, if any._
+
+## Citation and licence
+
+Demirel, Chen and Al Faruque (2023), above. The authors' repository has no licence; it is used with the supervisor's
+confirmation. MIT-BIH Arrhythmia and Noise Stress Test Databases: Moody and Mark (2001), Moody, Muldrow and Mark
+(1984), and Goldberger et al. (2000), PhysioNet, ODC-By 1.0. See LICENSE_NOTES.md.
+
+## Folder structure
+
+```
+configs/          one configuration file per experimental condition (plus pilot, smoke test and benchmark)
+src/              run_experiment.py runs one condition for one seed; wrappers around the authors' code
+scripts/          prepare_data.py, prepare_noise.py, run_all.py, make_figures.py; hpc/ holds the CX3 PBS jobs
+results/raw/      one folder per run: config.yaml, metadata.json, progress.csv, weights and outputs
+results/          tables made from the raw results; data_check/ and benchmark/
+figures/          the figures as they appear in the paper
+data/raw/         MIT-BIH Arrhythmia and Noise Stress Test databases (PhysioNet)
+third_party/      the authors' repository, unchanged
+```

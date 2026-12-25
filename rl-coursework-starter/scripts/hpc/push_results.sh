@@ -1,6 +1,6 @@
 #!/bin/bash
 # Send finished (or in-progress) results to GitHub. Run on the login node from the project folder:
-#   bash hpc/push_results.sh
+#   bash scripts/hpc/push_results.sh
 # Commits only the results/ folder (large data files are git-ignored), so it never touches the code.
 set -e
 git pull --quiet --rebase --autostash

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Adaptive classifier, seeds 0-4 as a job array (one job per seed, run in parallel).
-# Submit:  qsub hpc/adaptive.pbs   If a seed hits the time limit, submit again: it resumes from its last epoch.
+# Submit:  qsub scripts/hpc/adaptive.pbs   If a seed hits the time limit, submit again: it resumes from its last epoch.
 #PBS -N adaptive
 # Cores: 8 (results/benchmark/ s/epoch: 4 ~112, 8 ~57, 16 ~49, 32 ~54). 16-core requests waited >1 day in the
 # CX3 queue (Dec 2026) while 8-core jobs started within minutes, so 8 gives the earliest finish.
@@ -9,5 +9,5 @@
 #PBS -l walltime=12:00:00
 #PBS -j oe
 cd "$PBS_O_WORKDIR"
-source hpc/env.sh
+source scripts/hpc/env.sh
 python scripts/run_all.py --seeds "$PBS_ARRAY_INDEX" --configs configs/adaptive.yaml

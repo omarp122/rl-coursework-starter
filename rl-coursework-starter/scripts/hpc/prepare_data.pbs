@@ -1,9 +1,9 @@
 #!/bin/bash
-# Runs the authors' data preparation (about 1 minute). Submit from the project folder:  qsub hpc/prepare_data.pbs
+# Runs the authors' data preparation (about 1 minute). Submit from the project folder:  qsub scripts/hpc/prepare_data.pbs
 #PBS -N prepare_data
 #PBS -l select=1:ncpus=1:mem=8gb
 #PBS -l walltime=00:30:00
 #PBS -j oe
 cd "$PBS_O_WORKDIR"
-source hpc/env.sh
+source scripts/hpc/env.sh
 python scripts/prepare_data.py

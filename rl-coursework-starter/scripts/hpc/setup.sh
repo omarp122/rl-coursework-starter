@@ -1,5 +1,5 @@
 #!/bin/bash
-# One-time setup on CX3, run on the login node from the project folder:  bash hpc/setup.sh
+# One-time setup on CX3, run on the login node from the project folder:  bash scripts/hpc/setup.sh
 # Creates the Python 3.11 environment "ecgrl" and installs requirements.txt (about 10-15 minutes). Safe to rerun.
 set -e
 module load miniforge/3

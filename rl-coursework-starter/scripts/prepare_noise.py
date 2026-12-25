@@ -1,6 +1,6 @@
 """Make the noisy test sets for the contribution: MIT-BIH test beats with NSTDB electrode-motion ('em') noise added.
 
-    Right-click -> Run (about 1 minute per noise level), or on CX3: qsub hpc/prepare_noise.pbs
+    Right-click -> Run (about 1 minute per noise level), or on CX3: qsub scripts/hpc/prepare_noise.pbs
 
 Method (our contribution; settings in configs/noise.yaml):
   1. SNR definition, as in PhysioNet's `nst` program used to build the NSTDB: signal power S = (median peak-to-peak

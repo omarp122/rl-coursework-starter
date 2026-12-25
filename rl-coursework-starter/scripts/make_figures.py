@@ -6,9 +6,10 @@ Reads (whatever exists; missing parts are skipped with a note):
   constant-seed*/256constant_new_weight.csv   fixed-rate baseline test results (authors' AAMI output)
   agent-seed*/progress.csv                    agent, fixed rates, random, oracle on clean and noisy test sets
   pilot-adaptive-seed0/progress.csv           pilot validation F1 per epoch
-Writes results/tables/*.csv|md and results/figures/*.png. Means are over seeds; "ci95" is the half-width of the
-95% Student-t interval over seeds, mean ± t(0.975, n-1)·s/√n (empty with one seed); with only
-5 seeds a t-interval is used rather than a bootstrap, which is unreliable at such small n. Paper values are copied from Demirel et al. 2023, Table 1.
+Writes the tables to results/ (CSV, Markdown, LaTeX) and the figures to figures/ (PNG, PDF). Means are over seeds;
+"ci95" is the half-width of the 95% Student-t interval, t(0.975, n-1)*s/sqrt(n) (empty with one seed). With only
+5 seeds a t-interval is used rather than a bootstrap, which is unreliable at such small n.
+Paper values are copied from Demirel et al. 2023, Table 1.
 """
 import argparse
 import re
@@ -90,9 +91,11 @@ def label(cond):
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--raw", default=str(ROOT / "results" / "raw"))
-    p.add_argument("--out", default=str(ROOT / "results"))
+    p.add_argument("--out", default=str(ROOT / "results"), help="where the tables go")
+    p.add_argument("--figures", default=str(ROOT / "figures"), help="where the figures go")
     args = p.parse_args()
-    raw, tables, figs = Path(args.raw), Path(args.out) / "tables", Path(args.out) / "figures"
+    raw, tables = Path(args.raw), Path(args.out)
+    figs = Path(args.figures)
     tables.mkdir(parents=True, exist_ok=True)
     figs.mkdir(parents=True, exist_ok=True)
 
@@ -146,6 +149,7 @@ def main():
     (tables / "table1_reproduction.md").write_text(
         "Table 1 reproduction (test set, %, mean ± 95% CI over seeds). Paper: Demirel et al. 2023, Table 1.\n\n"
         + t1.to_markdown(index=False) + "\n")
+    t1.to_latex(tables / "table1_reproduction.tex", index=False)
     print(t1.to_string(index=False))
 
     if agent is not None:

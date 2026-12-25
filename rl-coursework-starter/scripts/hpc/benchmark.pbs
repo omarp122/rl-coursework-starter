@@ -1,11 +1,11 @@
 #!/bin/bash
 # Timing only: 3 epochs of the adaptive classifier with the core count given at submission. Results are not used.
-# Submitted by hpc/submit_benchmark.sh. Writes results/benchmark/cores<N>.csv (seconds per epoch).
+# Submitted by scripts/hpc/submit_benchmark.sh. Writes results/benchmark/cores<N>.csv (seconds per epoch).
 #PBS -N bench
 #PBS -l walltime=01:00:00
 #PBS -j oe
 cd "$PBS_O_WORKDIR"
-source hpc/env.sh
+source scripts/hpc/env.sh
 python src/run_experiment.py --config configs/bench_adaptive.yaml --seed 0 --out "$TMPDIR/bench"
 mkdir -p results/benchmark
 cp "$TMPDIR/bench/bench-adaptive-seed0/progress.csv" "results/benchmark/cores${CORES}.csv"

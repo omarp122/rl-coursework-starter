@@ -1,9 +1,9 @@
 #!/bin/bash
-# One-minute check that the classifier pipeline works on a compute node. Submit:  qsub hpc/smoke_test.pbs
+# One-minute check that the classifier pipeline works on a compute node. Submit:  qsub scripts/hpc/smoke_test.pbs
 #PBS -N smoke_test
 #PBS -l select=1:ncpus=4:mem=8gb
 #PBS -l walltime=00:30:00
 #PBS -j oe
 cd "$PBS_O_WORKDIR"
-source hpc/env.sh
+source scripts/hpc/env.sh
 python scripts/run_smoke_test.py

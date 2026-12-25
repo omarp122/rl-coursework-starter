@@ -1,6 +1,6 @@
 #!/bin/bash
 # Fixed-rate baselines (4 widths), seeds 0-4 as a job array. Independent of the other jobs.
-# Submit:  qsub hpc/constant.pbs
+# Submit:  qsub scripts/hpc/constant.pbs
 #PBS -N constant
 # 8 cores, 16 GB, 12 h: at 4 cores / 6 h a seed needed ~6 h and one hit the limit (Dec 2026). This script has no
 # checkpoint, so a seed that hits the limit restarts; completed seeds are skipped when resubmitted.
@@ -9,5 +9,5 @@
 #PBS -l walltime=12:00:00
 #PBS -j oe
 cd "$PBS_O_WORKDIR"
-source hpc/env.sh
+source scripts/hpc/env.sh
 python scripts/run_all.py --seeds "$PBS_ARRAY_INDEX" --configs configs/constant.yaml
