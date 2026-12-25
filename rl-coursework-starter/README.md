@@ -125,9 +125,11 @@ reads every completed run in `results/raw/` and writes:
 
 ## Generative AI acknowledgement and collaboration
 
-_To be completed by the author:_ Claude Code (Anthropic), model Claude Opus 5.5, used through claude.ai to write the
-wrapper, noise, figure and HPC code, debug runs and check results against the paper. _Statement that the submitted
-work is your own and that every reported result comes from the logged runs in `results/raw/`; collaborators, if any._
+I used ChatGPT GPT-6 (OpenAI, https://chatgpt.com) for idea support (brainstorming, outlining, concept breakdown).
+I used Claude Code (Claude Opus 5.5, Anthropic, https://claude.com/product/claude-code) for coding, drafting and
+assisting with written descriptions. I used Paperpal (web version, Cactus Communications, https://paperpal.com/) for
+research support (citations, references, summaries). I confirm that the submitted work is my own and that every
+reported result comes from logged runs: my own runs and the saved runs of the lab.
 
 ## Citation and licence
 
