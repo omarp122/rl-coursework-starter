@@ -129,7 +129,7 @@ def main():
                     v = [c[cls][m] for c in const]
                     ours[f"{cls}_{m}"] = fmt(np.mean(v), ci95(v))
             ours["flops_reduction"] = "1.0x"
-            ours["n_seeds"] = len(const)
+            ours["n_seeds"] = int(len(const))
         elif name == "Adaptive" and agent is not None:
             a = agent[(agent.condition == "clean") & (agent.policy == "agent")]
             for cls in ("VEB", "SVEB"):
@@ -137,7 +137,7 @@ def main():
                     v = 100 * a[f"{cls}_{m}"]
                     ours[f"{cls}_{m}"] = fmt(v.mean(), ci95(v))
             ours["flops_reduction"] = fmt(a.flops_reduction_vs_fs.mean(), ci95(a.flops_reduction_vs_fs)) + "x"
-            ours["n_seeds"] = a.seed.nunique()
+            ours["n_seeds"] = int(a.seed.nunique())
         else:
             continue
         rows.append(ours)
