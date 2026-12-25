@@ -2,11 +2,11 @@
 
 ## Coursework task
 
-Demirel et al. (2023) train a Double DQN agent to choose, beat by beat, how finely to sample the ECG (decimation 8, 4,
-2 or 1), trading arrhythmia-classification accuracy against computation. This project reproduces their clean-data
+Demirel et al. (2023) trained a Double DQN agent to choose how finely to sample the ECG (decimation 8, 4,
+2 or 1), balancing the cost of arrhythmia-classification accuracy and computation. This project reproduces their clean-data
 result (Table 1) and then asks: **does the clean-trained policy stay accurate and efficient when the test ECG contains
-electrode-motion noise?** Hypothesis: as SNR falls, the agent's VEB/SVEB F1 drops faster than at the fixed full rate,
-and its choice of rates, and therefore its FLOPs saving, shifts.
+electrode-motion noise?** Hypothesis: as SNR falls, the agent's VEB/SVEB F1 drops faster than at the fixed full rate
+and its choice of rates. This may cause the FLOPs saving to shift.
 
 ## Source paper and repository
 
@@ -17,6 +17,8 @@ and its choice of rates, and therefore its FLOPs saving, shifts.
 - Licence: none stated; use for this coursework confirmed acceptable by the module supervisor
 
 ## My contribution
+
+The authors only tested on clean ECG. I take the same clean-trained agent and test it, without retraining or changing the architecture, on MIT-BIH beats with electrode-motion noise from NSTDB added at 0 - 24DB. 
 
 Everything in `third_party/AdaptiveSampling-DRL/` is unchanged from the repository above. Their scripts are run as
 written. My code calls them and adds shims only for libraries that changed since 2023 (`tensorflow_addons` →
