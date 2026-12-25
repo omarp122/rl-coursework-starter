@@ -1,0 +1,33 @@
+Ijk: 0.8312
+Ij: 3.2487
+Cohen's Kappa: 0.8502
+
+Confusion Matrix:
+
+[41119   440   291]
+[ 739 1457  144]
+[ 246    6 4556]
+
+Overall ACC: 0.9619
+
+mean Acc: 0.9746
+mean Recall: 0.8509
+mean Precision: 0.8850
+N:
+
+Sens: 0.9825
+Ppr: 0.9766
+Spe: 0.8622
+Acc: 0.9650
+SVEB:
+
+Sens: 0.6226
+Ppr: 0.7656
+Spe: 0.9904
+Acc: 0.9729
+VEB:
+
+Sens: 0.9476
+Ppr: 0.9128
+Spe: 0.9902
+Acc: 0.9860

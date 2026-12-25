@@ -1,0 +1,35 @@
+{
+  "run_id": "constant-seed4",
+  "name": "constant",
+  "label": "Fixed-rate baseline CNNs (reproduction)",
+  "seed": 4,
+  "config_file": "configs/constant.yaml",
+  "started": "2026-12-16T07:41:00+00:00",
+  "git_commit": "382f57befd35dacd828c004c9ec75451f263b1ea (with uncommitted changes)",
+  "versions": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "yaml": "6.0.4",
+    "tensorflow": "2.22.0",
+    "keras": "3.16.0",
+    "sklearn": "1.9.1"
+  },
+  "hardware": {
+    "host": "cx3-6-19",
+    "platform": "Linux-4.18.0-553.144.1.el8_10.x86_64-x86_64-with-glibc2.28",
+    "cpu_model": "AMD EPYC 7742 64-Core Processor",
+    "cpu_count_node": 128,
+    "ram_gb_node": 1007.2,
+    "gpus": [],
+    "cpu_count_usable": 8,
+    "pbs": {
+      "job_id": "199591[4].pbs-8",
+      "job_name": "constant",
+      "ncpus": "1",
+      "queue": "v1_small24a"
+    }
+  },
+  "status": "completed",
+  "finished": "2026-12-16T11:33:41+00:00",
+  "wall_clock_seconds": 13910.5
+}
