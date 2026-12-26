@@ -11,8 +11,12 @@ mean over seeds, the 95% Student-t half-width (n = number of seeds) and the per-
                  puts its rates on the right beats, beyond how often it uses each rate.
   extra_drop_*   (agent F1 clean - noisy) - (full-rate F1 clean - noisy), in F1 points: does the agent lose more
                  than the fixed full rate as noise increases?
-  reward_vs_dec8 agent minus always-lowest-rate (decimation 8), mean normalised reward per beat.
+  reward_vs_dec8 agent minus always-lowest-rate (45 Hz, decimation 8), mean normalised reward per beat.
   flops_change   agent's FLOPs saving at this condition minus its saving on clean beats.
+  vs_clean_decisions_*  agent minus "clean decisions" (the noisy beats scored at the rates the agent chose for the
+                 same beats when clean): VEB F1, SVEB F1, reward. Zero means noise does not hurt through the choices.
+  extra_drop_<rate>_*   (fixed <rate> F1 clean - noisy) - (fixed 360 Hz F1 clean - noisy), for 180, 90 and 45 Hz.
+  vs_45Hz_*      agent minus fixed 45 Hz: VEB F1, SVEB F1.
 
 F1 and reward follow the authors' definitions (evaluate_me.py F-measure from Sen and Ppr; prepare_RL.py reward
 mapped by the environment's normalisation: correct at decimation 8/4/2/1 -> 1/0.5/0/-0.5, wrong -> -1). They match
@@ -27,6 +31,7 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "results" / "raw"
+RATE = {0: "45Hz", 1: "90Hz", 2: "180Hz", 3: "360Hz"}           # action -> sampling rate (360 Hz / decimation)
 FLOPS = np.array([3777792, 7555584, 15111168, 30222336], float)  # conv FLOPs at widths 32, 64, 128, 256
 REWARD_OK = np.array([1.0, 0.5, 0.0, -0.5])                      # actions 0..3 = decimation 8, 4, 2, 1
 N_PERM, PERM_SEED = 200, 12345
@@ -58,25 +63,35 @@ def main():
     for run in sorted(RAW.glob("agent-seed*")):
         seed = int(re.findall(r"seed(\d+)", run.name)[0])
         res = {}
-        for f in run.glob("per_beat_*.npz"):
+        clean_acts = np.load(run / "per_beat_clean.npz")["agent_actions"].astype(int)
+        for f in sorted(run.glob("per_beat_*.npz")):
             cond = f.stem.replace("per_beat_", "")
             z = np.load(f)
             labels, preds, acts = z["labels"].astype(int), z["preds"].astype(int), z["agent_actions"].astype(int)
             agent = scores(acts, preds, labels)
-            dec1 = scores(np.full_like(acts, 3), preds, labels)
-            dec8 = scores(np.zeros_like(acts), preds, labels)
+            fixed = {a: scores(np.full_like(acts, a), preds, labels) for a in range(4)}
+            dec1, dec8 = fixed[3], fixed[0]
+            if cond != "clean":
+                cd = scores(clean_acts, preds, labels)
+                for k in ("VEB_f1", "SVEB_f1", "reward"):
+                    per_seed.setdefault((f"vs_clean_decisions_{k}", cond), {})[seed] = agent[k] - cd[k]
+            for k in ("VEB_f1", "SVEB_f1"):
+                per_seed.setdefault((f"vs_45Hz_{k}", cond), {})[seed] = agent[k] - dec8[k]
             shuf = [scores(rng.permutation(acts), preds, labels) for _ in range(N_PERM)]
             shuf = {k: np.mean([s[k] for s in shuf]) for k in ("VEB_f1", "SVEB_f1", "reward")}
-            res[cond] = (agent, dec1)
+            res[cond] = (agent, dec1, fixed)
             for k in ("VEB_f1", "SVEB_f1", "reward"):
                 per_seed.setdefault((f"shuffled_{k}", cond), {})[seed] = agent[k] - shuf[k]
             per_seed.setdefault(("reward_vs_dec8", cond), {})[seed] = agent["reward"] - dec8["reward"]
-        a0, d0 = res["clean"]
-        for cond, (a, d) in res.items():
+        a0, d0, fx0 = res["clean"]
+        for cond, (a, d, fx) in res.items():
             if cond == "clean":
                 continue
             for k in ("VEB_f1", "SVEB_f1"):
                 per_seed.setdefault((f"extra_drop_{k}", cond), {})[seed] = (a0[k] - a[k]) - (d0[k] - d[k])
+                for r in (2, 1, 0):  # fixed 180, 90, 45 Hz against fixed 360 Hz
+                    per_seed.setdefault((f"extra_drop_{RATE[r]}_{k}", cond), {})[seed] = \
+                        (fx0[r][k] - fx[r][k]) - (d0[k] - d[k])
             per_seed.setdefault(("flops_change", cond), {})[seed] = a["flops_saving"] - a0["flops_saving"]
 
     order = {"clean": 0, **{f"em_{s}dB": i + 1 for i, s in enumerate([24, 18, 12, 6, 0])}}

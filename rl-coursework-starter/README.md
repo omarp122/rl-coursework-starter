@@ -106,12 +106,14 @@ reads every completed run in `results/raw/` and writes:
 | Table 1 reproduction vs paper (mean ± 95% t-interval, 5 seeds) | `results/table1_reproduction.{md,tex,csv}` |
 | Table 2: agent vs adaptive classifier at full rate, every noise level | `results/table2_noise.{md,tex,csv}` |
 | Every condition × policy × metric | `results/noise_summary.csv` |
-| Paired per-seed analyses (shuffled-agent control, extra drop vs full rate, reward vs dec 8, FLOPs change); `python scripts/paired_analysis.py` | `results/paired_analysis.csv` |
+| Paired per-seed analyses (shuffled-agent control, clean-decision control, extra drop vs 360 Hz, agent vs 45 Hz, reward, FLOPs change); `python scripts/paired_analysis.py` | `results/paired_analysis.csv` |
 | Performance vs SNR (each seed, mean, 95% CI) | `figures/fig_performance_vs_snr.{pdf,png}` |
 | Agent's rate choices and FLOPs saving vs SNR | `figures/fig_agent_actions_and_flops.{pdf,png}` |
 | Clean-decision control | `figures/fig_clean_decision_control.{pdf,png}` |
 | Classifier training curves, 5 seeds | `figures/fig_classifier_training.{pdf,png}` |
 | Pilot learning curve | `figures/fig_pilot_validation_f1.{pdf,png}` |
+| Example beats at 360 and 45 Hz, clean and 12 dB; `python scripts/example_beats.py` | `figures/fig_example_beats.{pdf,png}` |
+| Data and code checks (noise and beat spectra, validation beats per record, BatchNorm statistics); `python scripts/data_checks.py` | `results/data_check/*.csv` |
 
 ## Known limitations
 

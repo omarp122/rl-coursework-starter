@@ -1,0 +1,6 @@
+run,bn_layers,moving_mean_all_zero,moving_var_all_one
+adaptive-seed0,7,True,True
+adaptive-seed1,7,True,True
+adaptive-seed2,7,True,True
+adaptive-seed3,7,True,True
+adaptive-seed4,7,True,True
