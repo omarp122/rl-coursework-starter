@@ -104,6 +104,7 @@ reads every completed run in `results/raw/` and writes:
 | Output | File |
 |---|---|
 | Table 1 reproduction vs paper (mean ± 95% t-interval, 5 seeds) | `results/table1_reproduction.{md,tex,csv}` |
+| Table 2: agent vs adaptive classifier at full rate, every noise level | `results/table2_noise.{md,tex,csv}` |
 | Every condition × policy × metric | `results/noise_summary.csv` |
 | Paired per-seed analyses (shuffled-agent control, extra drop vs full rate, reward vs dec 8, FLOPs change); `python scripts/paired_analysis.py` | `results/paired_analysis.csv` |
 | Performance vs SNR (each seed, mean, 95% CI) | `figures/fig_performance_vs_snr.{pdf,png}` |

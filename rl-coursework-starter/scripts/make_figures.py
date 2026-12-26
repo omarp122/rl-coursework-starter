@@ -30,8 +30,8 @@ PAPER = {  # Demirel et al. 2023, Table 1 (percent): VEB then SVEB, each Acc, Se
     "Adaptive": {"VEB": [97.6, 92.1, 98.2, 85.2], "SVEB": [97.2, 62.1, 98.9, 75.2], "flops_reduction": 7.3},
 }
 # fixed categorical order (colour follows the policy, never its rank)
-POLICIES = {"agent": ("DRL agent", "#257de0"), "fixed_dec1": ("Full rate (dec 1)", "#f47230"),
-            "fixed_dec8": ("Lowest rate (dec 8)", "#00b894"), "random": ("Random rate", "#f2a600"),
+POLICIES = {"agent": ("DRL agent", "#257de0"), "fixed_dec1": ("Full rate (360 Hz)", "#f47230"),
+            "fixed_dec8": ("Lowest rate (45 Hz)", "#00b894"), "random": ("Random rate", "#f2a600"),
             "oracle": ("Oracle (best possible)", "#6a4ce2")}
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 
@@ -68,15 +68,15 @@ def parse_aami(path):
 
 
 def style(ax, title, ylabel):
-    ax.set_title(title, loc="left", fontsize=10, color=INK)
-    ax.set_ylabel(ylabel, fontsize=9, color=MUTED)
+    ax.set_title(title, loc="left", fontsize=8, color=INK)
+    ax.set_ylabel(ylabel, fontsize=7, color=MUTED)
     ax.grid(axis="y", color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     for side in ("left", "bottom"):
         ax.spines[side].set_color(GRID)
-    ax.tick_params(colors=MUTED, labelsize=8)
+    ax.tick_params(colors=MUTED, labelsize=6.5)
 
 
 def condition_order(conds):
@@ -113,6 +113,26 @@ def main():
             agent.groupby(["condition", "policy"]).seed.nunique().rename("n_seeds"))
         summary.reset_index().to_csv(tables / "noise_summary.csv", index=False)
         print(f"agent runs: seeds {sorted(agent.seed.unique())}")
+
+        # ---- Table 2: agent vs the same adaptive classifier at the full rate, at every noise level
+        rows2 = []
+        for cond in condition_order(agent.condition.unique()):
+            for pol, name in (("agent", "Adaptive (agent)"), ("fixed_dec1", "Adaptive classifier, full rate")):
+                a = agent[(agent.condition == cond) & (agent.policy == pol)]
+                row = {"noise": "Clean" if cond == "clean" else label(cond), "policy": name}
+                for cls in ("VEB", "SVEB"):
+                    for m in METRICS:
+                        v = 100 * a[f"{cls}_{m}"]
+                        row[f"{cls}_{m}"] = fmt(v.mean(), ci95(v))
+                row["n_seeds"] = int(a.seed.nunique())
+                rows2.append(row)
+        t2 = pd.DataFrame(rows2)
+        t2.to_csv(tables / "table2_noise.csv", index=False)
+        (tables / "table2_noise.md").write_text(
+            "Table 2: classification under electrode-motion noise (test set, %, mean ± 95% CI over seeds). Both rows "
+            "use the same adaptive classifier; they differ only in the sampling rate.\n\n"
+            + t2.to_markdown(index=False) + "\n")
+        t2.to_latex(tables / "table2_noise.tex", index=False)
     else:
         print("no agent runs yet (results/raw/agent-seed*/)")
 
@@ -157,7 +177,7 @@ def main():
         x = np.arange(len(conds))
 
         # ---- Fig 1: performance vs noise level (small multiples, one y-axis each)
-        fig, axes = plt.subplots(1, 3, figsize=(11, 3.4), sharex=True)
+        fig, axes = plt.subplots(1, 3, figsize=(7.16, 2.6), sharex=True)
         for ax, (col, title) in zip(axes, [("overall_acc", "Overall accuracy"), ("VEB_f1", "VEB F1"),
                                            ("SVEB_f1", "SVEB F1")]):
             for pol, (name, colour) in POLICIES.items():
@@ -167,39 +187,38 @@ def main():
                 for _, run in agent[agent.policy == pol].groupby("seed"):  # each seed, faint
                     ax.plot(x, 100 * run.set_index("condition")[col].reindex(conds).values, color=colour,
                             linewidth=0.8, alpha=0.3)
-                ax.plot(x, m, color=colour, linewidth=2.2, marker="o", markersize=5, label=name)
+                ax.plot(x, m, color=colour, linewidth=1.5, marker="o", markersize=3.5, label=name)
                 if not np.all(np.isnan(e)):
                     ax.fill_between(x, m - e, m + e, color=colour, alpha=0.15, linewidth=0)
             style(ax, title, "%")
             ax.set_xticks(x, [label(c) for c in conds])
-            ax.set_xlabel("noise level (SNR)", fontsize=9, color=MUTED)
+            ax.set_xlabel("noise level (SNR)", fontsize=7, color=MUTED)
         handles, names = axes[0].get_legend_handles_labels()
-        fig.legend(handles, names, fontsize=8, frameon=False, loc="lower center", ncol=len(names))
-        fig.suptitle("Test performance as electrode-motion noise increases (thin: each seed; bold: mean; band: 95% CI)",
-                     x=0.01, ha="left", fontsize=11, color=INK)
-        fig.tight_layout(rect=(0, 0.07, 1, 1))
+        fig.legend(handles, names, fontsize=6.5, frameon=False, loc="lower center", ncol=len(names))
+        # thin lines: each seed; bold: mean over seeds; band: 95% CI (stated in the paper's caption)
+        fig.tight_layout(rect=(0, 0.08, 1, 1))
         _save(fig, figs / "fig_performance_vs_snr")
         plt.close(fig)
 
         # ---- Fig 2: what the agent chooses, and what it costs
         a = agent[agent.policy == "agent"].groupby("condition")
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.4))
-        shares = [("share_dec8", "dec 8 (32 samples)", "#a8cdf5"), ("share_dec4", "dec 4", "#6aa7ec"),
-                  ("share_dec2", "dec 2", "#257de0"), ("share_dec1", "dec 1 (256 samples)", "#0d4a94")]
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.4))
+        shares = [("share_dec8", "45 Hz (lowest)", "#a8cdf5"), ("share_dec4", "90 Hz", "#6aa7ec"),
+                  ("share_dec2", "180 Hz", "#257de0"), ("share_dec1", "360 Hz (full)", "#0d4a94")]
         bottom = np.zeros(len(conds))
         for col, name, colour in shares:
             v = 100 * a[col].mean().reindex(conds).values
-            ax1.bar(x, v, bottom=bottom, width=0.6, color=colour, edgecolor="white", linewidth=2, label=name)
+            ax1.bar(x, v, bottom=bottom, width=0.6, color=colour, edgecolor="white", linewidth=1, label=name)
             bottom += v
         style(ax1, "Sampling rates chosen by the agent", "% of beats")
         ax1.set_xticks(x, [label(c) for c in conds])
-        ax1.legend(fontsize=8, frameon=False, bbox_to_anchor=(1, 1), loc="upper left")
+        ax1.legend(fontsize=6.5, frameon=False, bbox_to_anchor=(1, 1), loc="upper left")
         m, e = a.flops_reduction_vs_fs.mean().reindex(conds).values, a.flops_reduction_vs_fs.agg(ci95).reindex(conds).values
-        ax2.errorbar(x, m, yerr=None if np.all(np.isnan(e)) else e, color="#257de0", linewidth=2, marker="o",
-                     markersize=6, capsize=3)
+        ax2.errorbar(x, m, yerr=None if np.all(np.isnan(e)) else e, color="#257de0", linewidth=1.3, marker="o",
+                     markersize=3.5, capsize=2)
         ax2.axhline(PAPER["Adaptive"]["flops_reduction"], color=MUTED, linestyle="--", linewidth=1)
-        ax2.text(x[-1], PAPER["Adaptive"]["flops_reduction"], " paper (clean)", va="bottom", ha="right",
-                 fontsize=8, color=MUTED)
+        ax2.text(x[0] + 0.15, PAPER["Adaptive"]["flops_reduction"] + 0.1, "paper (clean)", va="bottom", ha="left",
+                 fontsize=6.5, color=MUTED)
         style(ax2, "Computation saved vs full rate", "FLOPs reduction (x)")
         ax2.set_xticks(x, [label(c) for c in conds])
         ax2.set_ylim(bottom=0)
@@ -211,18 +230,18 @@ def main():
         noisy = [c for c in conds if c != "clean"]
         if noisy and (agent.policy == "agent_clean_decisions").any():
             xn = np.arange(len(noisy))
-            fig, axes = plt.subplots(1, 2, figsize=(9, 3.2), sharex=True)
+            fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.4), sharex=True)
             for ax, (col, title) in zip(axes, [("VEB_f1", "VEB F1"), ("SVEB_f1", "SVEB F1")]):
                 for pol, name, colour in [("agent", "agent decides on noisy beats", "#257de0"),
                                           ("agent_clean_decisions", "rates it chose on the clean beats", "#f47230")]:
                     d = agent[agent.policy == pol].groupby("condition")[col]
                     m, e = 100 * d.mean().reindex(noisy).values, 100 * d.agg(ci95).reindex(noisy).values
-                    ax.errorbar(xn, m, yerr=None if np.all(np.isnan(e)) else e, color=colour, linewidth=2,
-                                marker="o", markersize=5, capsize=3, label=name)
+                    ax.errorbar(xn, m, yerr=None if np.all(np.isnan(e)) else e, color=colour, linewidth=1.3,
+                                marker="o", markersize=3.5, capsize=2, label=name)
                 style(ax, title, "%")
                 ax.set_xticks(xn, [label(c) for c in noisy])
-                ax.set_xlabel("noise level (SNR)", fontsize=9, color=MUTED)
-            axes[0].legend(fontsize=8, frameon=False)
+                ax.set_xlabel("noise level (SNR)", fontsize=7, color=MUTED)
+            axes[0].legend(fontsize=6.5, frameon=False)
             fig.tight_layout()
             _save(fig, figs / "fig_clean_decision_control")
             plt.close(fig)
@@ -234,17 +253,17 @@ def main():
         curves[int(re.findall(r"seed(\d+)", f.parent.name)[0])] = d
     if curves:
         c = pd.DataFrame(curves)  # epochs x seeds
-        fig, ax = plt.subplots(figsize=(7, 3.4))
+        fig, ax = plt.subplots(figsize=(3.5, 2.4))
         for seed in c.columns:
             ax.plot(c.index, c[seed].rolling(10, min_periods=1).mean(), color="#257de0", linewidth=0.8, alpha=0.3)
         sm = c.rolling(10, min_periods=1).mean()
         m, e = sm.mean(axis=1), sm.apply(ci95, axis=1)
-        ax.plot(c.index, m, color="#257de0", linewidth=2.2, label=f"mean of {c.shape[1]} seeds")
+        ax.plot(c.index, m, color="#257de0", linewidth=1.5, label=f"mean of {c.shape[1]} seeds")
         if not e.isna().all():
             ax.fill_between(c.index, m - e, m + e, color="#257de0", alpha=0.15, linewidth=0, label="95% CI")
-        style(ax, "Adaptive classifier: validation F1 (10-epoch average, mean of 4 rates)", "mean F1 (N, S, V)")
-        ax.set_xlabel("epoch", fontsize=9, color=MUTED)
-        ax.legend(fontsize=8, frameon=False, loc="lower right")
+        style(ax, "Adaptive classifier, validation F1", "mean F1, 4 rates")
+        ax.set_xlabel("epoch", fontsize=7, color=MUTED)
+        ax.legend(fontsize=6.5, frameon=False, loc="lower right")
         fig.tight_layout()
         _save(fig, figs / "fig_classifier_training")
         plt.close(fig)
@@ -253,13 +272,13 @@ def main():
     pilot = raw / "pilot-adaptive-seed0" / "progress.csv"
     if pilot.exists():
         d = pd.read_csv(pilot).pivot(index="epoch", columns="width", values="f1_mean").mean(axis=1)
-        fig, ax = plt.subplots(figsize=(7, 3.4))
+        fig, ax = plt.subplots(figsize=(3.5, 2.4))
         ax.plot(d.index, d.values, color="#c9c9c9", linewidth=1, label="each epoch")
-        ax.plot(d.index, d.rolling(10).mean().values, color="#257de0", linewidth=2, label="10-epoch average")
-        ax.plot(d.index, d.cummax().values, color="#f47230", linewidth=2, label="best so far (the model kept)")
-        style(ax, "Pilot: validation F1 of the adaptive classifier, mean of 4 rates (seed 0)", "mean F1 (N, S, V)")
-        ax.set_xlabel("epoch", fontsize=9, color=MUTED)
-        ax.legend(fontsize=8, frameon=False, loc="lower right")
+        ax.plot(d.index, d.rolling(10).mean().values, color="#257de0", linewidth=1.3, label="10-epoch average")
+        ax.plot(d.index, d.cummax().values, color="#f47230", linewidth=1.3, label="best so far (the model kept)")
+        style(ax, "Pilot (seed 0), validation F1", "mean F1, 4 rates")
+        ax.set_xlabel("epoch", fontsize=7, color=MUTED)
+        ax.legend(fontsize=6.5, frameon=False, loc="lower right")
         fig.tight_layout()
         _save(fig, figs / "fig_pilot_validation_f1")
         plt.close(fig)
