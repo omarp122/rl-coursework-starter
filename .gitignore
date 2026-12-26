@@ -29,3 +29,6 @@ data/processed/
 results/raw/*/all_data.pickle
 results/raw/*/*.keras
 results/raw/*/work/
+
+# IDE settings (PyCharm), local to each computer
+.idea/
